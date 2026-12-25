@@ -79,3 +79,9 @@ node tools/publish-app.mjs ten-and-half --sync --queue
 - 線上 P2P 預設採 PeerJS Cloud 免費信令（WebRTC），離線單檔 `offline.html` 不含線上連線功能。
 - 18 語系中 `en`、`zh-TW`、`zh-CN` 為完整深度翻譯，其餘 15 語系涵蓋全部介面按鈕、模式標籤、更新說明、頁尾署名與意見箱連結，部分長說明與題庫敘述目前採英文後備（已通過 18 語完整性檢查，後續可視需要再補精翻）。
 - 下一步：等待 GitHub 建倉冷卻解除後執行上方一鍵補發布指令，並進行真機與正式站驗收。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/ten-and-half](https://github.com/peterkuo/ten-and-half)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/ten-and-half/](https://peterkuo.github.io/ten-and-half/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `7921b38015ef369ee48053a5b2842c093f3859d2`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
