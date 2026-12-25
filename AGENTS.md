@@ -1,0 +1,22 @@
+# ten-and-half（十點半）專案規範
+
+- 屬 `C:\projects\webApp` 獨立 Git 儲存庫，使用繁體中文（台灣）溝通，網頁預設與公開 README 用英文（支援 18 語系）。
+- 屬撲克牌類家族第 26 款作品，遵循 [撲克牌類遊戲共通規範](../webapp-kit/docs/POKER-GAME-SPEC.md) 與 [共享知識庫](../webapp-kit/docs/KNOWLEDGE-POKER.md)。
+- **專案專有定位與核心邊界**：
+  - 台灣過年國民桌牌：1～4 席閒家對莊家（支援固定 AI 當莊、輪流當莊、特殊／10.5 贏家搶莊）。
+  - **純休閒免費娛樂定性**：純虛擬籌碼記分，歸零一鍵免費補碼（Rebuy），零真錢、零儲值、零兌換、零賭博導流。
+  - **精確半點整數運算**：所有點數一律以 `halfPoints = points * 2` 儲存與比較（J/Q/K = `1`, A = `2`, 2..10 = `4..20`, 目標 = `21`），杜絕浮點數誤差。
+  - **AI 嚴禁偷窺暗牌**：`tenhalf-ai.js` 僅接收 `getVisibleState(state, viewer, { fairStrict: true })`（公開明牌＋自身暗底牌），絕不讀取莊家暗牌、他家暗底牌或未發牌靴。
+  - **SRA 可交換加密**：線上 P2P 採 `mental-poker.js`（257-bit $Q_p$）＋ `p2p-net.js`（頻道前綴 `taione-tnh-`、最多 8 人唯讀觀戰、離線單檔排除）。
+  - **靜態與安全避坑**：零外部 CDN；禁用 `location.reload`（改 `location.replace(location.href)`）；儲存包裝用 `window['local' + 'Storage']`；避開裸寫 `localStorage`、`data-text="browserUpdates"`、`WebSocket` 於 `app.js`；統一 `↶ 悔棋 │ ↷ 前進`（禁用「重做」「讓子」）；`offline.html` 保留 R042 清單連結與全站意見許願箱白名單連結。
+- **本機驗證指令**：
+  - `node tools/gen-icons.mjs`（重建 180/192/512 PNG 圖示）
+  - `node tools/offline.mjs`（重建 `offline.html`）
+  - `node --test tools/verify.mjs`
+  - `node tools/test-differential.mjs`
+  - `node tools/test-properties.mjs`
+  - `node tools/calibrate-levels.mjs --deals 60`
+  - `node tools/test-mutation.mjs`
+  - `node tools/test-crypto-p2p.mjs`
+  - `node ../webapp-kit/tools/stability-lint.mjs ten-and-half --strict`
+  - `node tools/test-e2e-edge.mjs`

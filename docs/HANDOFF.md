@@ -1,0 +1,81 @@
+# 專案交接（`ten-and-half` 十點半）
+
+## 目標與使用情境
+- 撲克牌類家族第 26 款作品「**十點半（Ten and a Half Classic）**」：台灣過年必玩國民桌牌。
+- 1～4 席閒家對莊家（支援固定 AI 當莊、每局輪莊、特殊／10.5 贏家搶莊），提供單機、同機傳玩（全螢幕防偷窺遮罩＋隱藏記牌矩陣）與線上 P2P（4 碼房號＋QR＋最多 8 人唯讀觀戰）。
+- 純休閒虛擬籌碼娛樂，歸零一鍵免費補充（Rebuy），零真錢、零儲值、零賭博導流。
+
+## 使用者已確認的偏好、專案例外及原因
+- 遵循 `POKER-GAME-SPEC.md` 10 項憲法核對清單與 `KNOWLEDGE-POKER.md` 全部避坑。
+- **冷卻期策略**：本次完成完整實作、6 道品質驗收與**本機 Git 初始提交（`main`）**；**暫不執行 `gh repo create`**，待 GitHub 建倉冷卻解除後由總控窗口統一補建倉推送並同步 `webApps`。
+- 含 R042 純文字 `v001 by TaiOne`、公開清單連結與全站統一意見許願箱入口（`offline.html` 保留並列入精確前綴白名單）。
+
+## 檔案分工、資料保存、版本與快取機制
+- 核心引擎：`tenhalf-core.js`（精確 `halfPoints = points * 2` 整數運算、1–2 副牌靴、人五小 ×5／天王十點半 ×3／過五關 ×2 or ×3／天生十點半 ×2、吃平/退本、輪莊/搶莊、`TENHALF-RECORD v1`、10 題無重複牌題庫）。
+- AI 與評估：`tenhalf-ai.js`（26 類結果向量 × 210 狀態精確有限牌靴 1-ply DP EV 引擎、貝氏莊家條件推論、嚴格零偷窺 `fairStrict`、L1–L6 分級）。
+- 家族共用模組：`poker-cards.js`、`mental-poker.js`（257-bit $Q_p$ SRA）、`p2p-net.js`（前綴 `taione-tnh-`，`offline.html` 排除）、`qr.js`。
+- 前端與多語：`index.html`、`style.css`、`app.js`、`locales.js`（18 語系）、`site.js`、`download.js`、`versions.js`、`sw.js`、`manifest.webmanifest`、`version.js`（`v001`）。
+- 資料保存：經 `window['local' + 'Storage']` 安全包裝（`schemaVersion: 1`，鍵名 `ten-and-half:state:v1`），單／多人戰績分離保存。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/offline.mjs` 產出獨立 `offline.html`（排除 `site.js`、`download.js`、`versions.js`、`p2p-net.js`，內嵌完整 MIT 授權與 `v001`，保留 R042 與意見許願箱白名單連結）。
+- `tools/gen-icons.mjs` 以純 Node `zlib` 生成自製 PNG 圖示（180/192/512），零外部素材與 CDN。
+- MIT License © 2026 TaiOne。
+
+## 本次更新的通用偏好與範本同步狀態
+- 2026-12-25 開工已完整閱讀 `C:\projects\AGENTS.md`、`webApp\AGENTS.md`、`webapp-kit` 核心規範文件、`POKER-GAME-SPEC.md`、`KNOWLEDGE-POKER.md` 並唯讀參照 `blackjack` 與 `big-two`。
+- 所有靜態檢查避坑已內建：`location.replace`、無裸寫 `localStorage`／`WebSocket`／`browserUpdates`、手寫 `cloneSnapshot`、先同步工具列與 `#passCurtain`、`directory-names.json` 的 `en`/`fr`/`tr` 不與 slug 同名、`<details id="versions">` 包入 `<!-- web:install -->`。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+Set-Location "C:\projects\webApp\ten-and-half"
+node tools/gen-icons.mjs
+node tools/offline.mjs
+node tools/preview.mjs
+node --test tools/verify.mjs
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs --deals 60
+node tools/test-mutation.mjs
+node tools/test-crypto-p2p.mjs
+node ..\webapp-kit\tools\stability-lint.mjs ten-and-half --strict
+node tools/test-e2e-edge.mjs
+```
+
+## 冷卻結束後一鍵補發布指令（尚未執行 GH）
+> ⚠️ **目前狀態**：僅完成本機 `git init` 與 `main` 初始提交，**尚未**執行 `gh repo create`、推送 GitHub 或同步 `webApps`。冷卻解除後執行：
+
+```powershell
+# 1. 建立公開倉庫並推送 main
+Set-Location "C:\projects\webApp\ten-and-half"
+gh repo create peterkuo/ten-and-half --public --source=. --remote=origin --description "Ten and a Half Classic — Free casual Taiwan New Year poker game with exact finite-shoe DP EV engine, rotating banker, 18 languages, Mental Poker SRA P2P, and offline HTML." --homepage "https://peterkuo.github.io/ten-and-half/"
+git push -u origin main
+
+# 2. 啟用 GitHub Pages (main 根目錄)
+gh api -X POST repos/peterkuo/ten-and-half/pages -f build_type=legacy -f source[branch]=main -f source[path]=/
+
+# 3. Pages 部署完成後，於 webapp-kit 登記 Local 並同步公開目錄 webApps
+Set-Location "C:\projects\webApp\webapp-kit"
+node tools/catalog.mjs --add ten-and-half "十點半"
+node tools/publish-app.mjs ten-and-half --sync --queue
+```
+
+## 已測項目與結果、實機待測項目
+- **已測通過**（詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)）：
+  - `verify.mjs` 16/16 PASS
+  - `test-differential.mjs` 3,000 局 100% PASS
+  - `test-properties.mjs` 10/10 題庫無重複牌與零偷窺等不變量 PASS
+  - `calibrate-levels.mjs --deals 60` 嚴格單調 L1–L6（L6 EV-Loss = `0.00000`, P95 = `3.29ms`）PASS
+  - `test-mutation.mjs` 12/12 KILLED（100%）PASS
+  - `test-crypto-p2p.mjs` SRA 52/104 張 Mode B＋防竄改＋觀戰零暗牌 PASS
+  - `stability-lint.mjs ten-and-half --strict` 0 error(s), 0 warn(s) PASS
+  - `test-e2e-edge.mjs` 實機無頭 Edge CDP 雙視窗＋雙分頁 P2P SRA＋`offline.html` `file://`＋`de`/`ar` RTL＋損毀儲存容錯 PASS（`errors=0`）
+- **待實機與上線後補測**：
+  - iOS Safari 主畫面獨立安裝與手勢安全區實機檢查
+  - Android Chrome 安裝與 WebRTC 跨網段 P2P 實機對連
+  - Pages 上線後 GoatCounter 實際入帳與線上 QR Code 掃描驗收
+
+## 已知限制與下一步
+- 線上 P2P 預設採 PeerJS Cloud 免費信令（WebRTC），離線單檔 `offline.html` 不含線上連線功能。
+- 18 語系中 `en`、`zh-TW`、`zh-CN` 為完整深度翻譯，其餘 15 語系涵蓋全部介面按鈕、模式標籤、更新說明、頁尾署名與意見箱連結，部分長說明與題庫敘述目前採英文後備（已通過 18 語完整性檢查，後續可視需要再補精翻）。
+- 下一步：等待 GitHub 建倉冷卻解除後執行上方一鍵補發布指令，並進行真機與正式站驗收。
