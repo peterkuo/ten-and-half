@@ -106,3 +106,26 @@ node tools/publish-app.mjs ten-and-half --sync --queue
   - `stability-lint.mjs ten-and-half --strict` 0 error(s), 0 warn(s) PASS
   - `stability-smoke.mjs ten-and-half` 5/5 gates PASS
   - `test-e2e-edge.mjs`（含新增手機工具列可見、題庫鈕、無假開關與 P2P 房客紀錄同步斷言）全綠 PASS（`errors=0`）
+
+## 七點式靜態 QA 與千局無頭壓測紀錄（2026-12-26）
+- **新增工具**：`tools/state-test.mjs`（串接 `../../webapp-kit/tools/shared-invariants.mjs`，覆蓋 `fixed`/`rotate`/`winner_takes`、1/2 副牌、吃平/退本、1～4 席、10% 重複 `reqId`、10% 舊 `seq` 亂序、5% 斷線重連 `controllerEpoch` 切換、每 5 步序列化往返與資訊隔離、`deriveUIState` 非突變、牌張與籌碼整數守恆、每 100 局記憶體穩定）。
+- **最小局部 Diff 修復（12 項）**：
+  1. `tenhalf-core.js`：`dealRound` 先完成全席唯讀籌碼預檢，再推入 undo／輪莊／洗牌／扣款（消除半殘狀態）。
+  2. `tenhalf-core.js`：`setBet`／`freeRebuy`／`dealRound`／`importRecord` 補齊 `isFiniteNum`（排除 `NaN`/`Infinity`/`boolean`/`null`/`''`）與 `Number.isInteger(bankerSeat)` 檢查。
+  3. `tenhalf-core.js`：補齊 `rebuyTotal`（實際差額）、`bankerShortfall`（輪莊／搶莊莊家歸零差額）與 `dealerCumulativeNet` 帳務追蹤，維持全模式精確籌碼守恆並維持無 `-0`。
+  4. `tenhalf-core.js`：補齊 `seq`、`controllerEpoch`、`seenReqIds`（上限 200），將冪等／亂序／控制權檢查置於階段判斷之前，`undo()`／`redo()` 必遞增 `seq` 與 `controllerEpoch`。
+  5. `tenhalf-core.js`：限制 `state.log` 上限 200 筆並於 `cloneLogEntry` 複製 `l.bets`，避免歷史快照重複拷貝造成 $O(R^2)$ 記憶體膨脹。
+  6. `tenhalf-core.js`／`p2p-net.js`／`app.js`：新增 `sanitizeStateForPlayer`／`sanitizeLogForPlayer` 遮罩當局非本人 `action` 的 `halfPoints`（防透過行動紀錄反推暗底牌，含 Pass & Play），並補齊 `filterSpectatorMessage` 清除 `seed`/`roundDealtLog`/`history`/`future`/`seenPrefix`/`roundActions`/`seenReqIds`/`knownCards`/`proof`/`eval`/`result`。
+  7. `p2p-net.js`：`dc.onclose` 同步從 `this.conns` 移除並關閉 `pc`，`ws.onerror`/`ws.onclose` 同步清除 `heartbeatTimer`。
+  8. `app.js`：以固定 `p2pSeatMap: Map<peerId, seatIdx>` 取代 `p2pPeers.splice` 避免他客離線造成存活客端座位位移碰撞，客滿改回傳 `room_full`。
+  9. `app.js`：房主 `onMessage` 嚴格以 `p2pSeatMap.get(fromPeerId)` 驗權（禁退回信任 `msg.seat`），阻斷觀戰者／未註冊端越權操作，並驗證 `tnh_bet` 金額有限性。
+  10. `app.js`：客端補齊 `(roundNo, seq)` 單調防倒退；`closeP2pTransport()` 集中清除計時器與觀戰／座位／序號殘留；切離 P2P 模式自動關閉舊連線；`startNewGame` 保留已入座遠端玩家 `isHuman`。
+  11. `app.js`：`scheduleAiIfNeeded` 回呼二次核對 `controllerEpoch`/`roundNo`/`phase`/`activeSeat`/真人接管狀態。
+  12. `app.js`：補齊 P2P 房主／客端 `undoBtn`/`redoBtn`/`newRoundBtn`/`ioImportBtn` 權限與狀態同步、`recordSettlementToPersistentScores` 單局去重鍵，以及 `#passCurtain` 開啟時停用 `hitBtn`/`standBtn`。
+- **驗收結果（全部 0 error）**：
+  - `node tools/state-test.mjs` → `PASS: [ten-and-half] 1000 games, 0 errors`
+  - `node tools/offline.mjs` → 重建離線檔通過
+  - `node --test tools/verify.mjs` → `16/16 PASS`
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\ten-and-half` → `0 error(s), 0 warn(s)`
+  - `node tools/test-differential.mjs`（3,000 hands）、`node tools/test-properties.mjs`、`node tools/test-crypto-p2p.mjs`、`node tools/test-mutation.mjs`（12/12 KILLED）、`node tools/test-e2e-edge.mjs`（`errors=0`）全數 PASS
+- `[KNOWN_BUGS_CANDIDATE]` [P2P 陣列位移搶位與行動紀錄衍生點數側漏] 使用 `p2pPeers.indexOf(pid)+1` 配 `splice` 會在前位離線時靜默位移存活客端座位並混亂控權，且行動 `log` 記下含暗牌的總點數（`halfPoints`/`score`）或未設上限隨 `history` 重複拷貝會洩漏暗牌並引發 $O(R^2)$ 記憶體暴漲 -> 座位必以獨立 `Map<peerId, seatIdx>` 固定映射且客滿拒入，出口與本機同機紀錄遮罩非本人當局衍生總點數並對 `log` 設上限。

@@ -45,9 +45,14 @@
     }
     if ((msg.type === 'tnh_state' || msg.type === 'state_sync') && msg.state) {
       const cleanState = Object.assign({}, msg.state);
-      delete cleanState.shoe;
-      delete cleanState.shoeOrder;
-      delete cleanState.deck;
+      for (const secretKey of [
+        'shoe', 'shoeOrder', 'deck', 'wall', 'seed', 'roundDealtLog',
+        'history', 'future', 'undoStack', 'redoStack', 'seenPrefix',
+        'roundActions', 'seenReqIds', 'knownCards', 'proof', 'p2pLastProof',
+        'cardKeys', 'outerKey', 'shuffleTranscript', 'relockTranscript'
+      ]) {
+        delete cleanState[secretKey];
+      }
       const isRevealedPhase = cleanState.phase === 'resolved';
       if (cleanState.dealer) {
         const cleanDealer = Object.assign({}, cleanState.dealer);
@@ -55,19 +60,32 @@
         if (cleanDealer.holeHidden && !isRevealedPhase && cards.length > 0) {
           cleanDealer.cards = [null].concat(cards.slice(1));
           cleanDealer.visibleCards = cards.slice(1);
+          delete cleanDealer.eval;
+          delete cleanDealer.result;
         }
         delete cleanDealer.holeCard;
         cleanState.dealer = cleanDealer;
       }
       if (Array.isArray(cleanState.players)) {
+        const faceUp = Boolean(cleanState.rules && cleanState.rules.allFaceUp === true);
         cleanState.players = cleanState.players.map(p => {
           const clone = Object.assign({}, p);
           const cards = Array.isArray(clone.cards) ? clone.cards : [];
-          if (!isRevealedPhase && !(cleanState.rules && cleanState.rules.allFaceUp === true)) {
-            clone.cards = cards.map((c, idx) => (idx === 0 && !clone.holeRevealed ? null : c));
+          if (!isRevealedPhase && !faceUp && !clone.holeRevealed) {
+            clone.cards = cards.map((c, idx) => (idx === 0 ? null : c));
             clone.cardCount = cards.length;
+            delete clone.eval;
           }
           return clone;
+        });
+      }
+      if (Array.isArray(cleanState.log) && !isRevealedPhase) {
+        cleanState.log = cleanState.log.map(entry => {
+          if (!entry || typeof entry !== 'object') return entry;
+          if (entry.kind === 'action' && (entry.roundNo === undefined || entry.roundNo === cleanState.roundNo)) {
+            return Object.assign({}, entry, { halfPoints: null });
+          }
+          return entry;
         });
       }
       return Object.assign({}, msg, { state: cleanState });
@@ -208,6 +226,7 @@
       }
       this.ws = sock;
       sock.onopen = () => {
+        if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
         this.heartbeatTimer = setInterval(() => {
           if (sock.readyState === 1) sock.send(JSON.stringify({ type: 'HEARTBEAT' }));
         }, 15000);
@@ -217,8 +236,14 @@
         try { data = JSON.parse(ev.data); } catch { return; }
         this._handleSignal(data);
       };
-      sock.onerror = () => this.onStatus('signal_error', 'network');
-      sock.onclose = () => { if (!this.closed) this.onStatus('signal_closed', 'closed'); };
+      sock.onerror = () => {
+        if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
+        this.onStatus('signal_error', 'network');
+      };
+      sock.onclose = () => {
+        if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
+        if (!this.closed) this.onStatus('signal_closed', 'closed');
+      };
     }
 
     _signal(type, dst, payload) {
@@ -319,8 +344,10 @@
         };
         dc.onclose = () => {
           entry.open = false;
+          this.conns.delete(remoteId);
+          this.spectatorIds.delete(remoteId);
+          try { pc.close(); } catch { /* ignore */ }
           if (!this.closed) {
-            this.spectatorIds.delete(remoteId);
             this.onPeerLeave(remoteId, 'disconnect');
           }
         };
@@ -387,7 +414,7 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }

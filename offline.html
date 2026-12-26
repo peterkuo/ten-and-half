@@ -3599,9 +3599,46 @@ const RELEASE = 'v002';
       puzzleId: o.puzzleId || null,
       cryptoVerified: null,
       nextBankerSeat: bankerSeat,
+      seq: 0,
+      controllerEpoch: 0,
+      seenReqIds: [],
+      rebuyTotal: 0,
+      bankerShortfall: 0,
+      dealerCumulativeNet: 0,
       history: [],
       future: []
     };
+  }
+
+  function isFiniteNum(v) {
+    return typeof v !== 'boolean' && v !== null && v !== '' && Number.isFinite(Number(v));
+  }
+
+  function pushLog(state, entry) {
+    if (!Array.isArray(state.log)) state.log = [];
+    state.log.push(entry);
+    if (state.log.length > 200) state.log.splice(0, state.log.length - 200);
+  }
+
+  function recordReqId(state, reqId) {
+    if (typeof reqId !== 'string' || !reqId) return;
+    if (!Array.isArray(state.seenReqIds)) state.seenReqIds = [];
+    state.seenReqIds.push(reqId);
+    if (state.seenReqIds.length > 200) state.seenReqIds.splice(0, state.seenReqIds.length - 200);
+  }
+
+  function bumpControllerEpoch(state) {
+    if (!state) return 0;
+    state.controllerEpoch = (state.controllerEpoch || 0) + 1;
+    state.seq = (state.seq || 0) + 1;
+    return state.controllerEpoch;
+  }
+
+  function cloneLogEntry(l) {
+    const out = Object.assign({}, l);
+    if (Array.isArray(l.nets)) out.nets = l.nets.slice();
+    if (Array.isArray(l.bets)) out.bets = l.bets.slice();
+    return out;
   }
 
   function cloneSnapshot(state) {
@@ -3646,10 +3683,13 @@ const RELEASE = 'v002';
       roundStartBankerSeat: state.roundStartBankerSeat,
       initialMatchScores: state.initialMatchScores.slice(),
       seenPrefix: state.seenPrefix.slice(),
-      log: state.log.map(l => Object.assign({}, l, l.nets ? { nets: l.nets.slice() } : null)),
+      log: state.log.map(cloneLogEntry),
       puzzleId: state.puzzleId,
       cryptoVerified: state.cryptoVerified,
-      nextBankerSeat: state.nextBankerSeat
+      nextBankerSeat: state.nextBankerSeat,
+      rebuyTotal: state.rebuyTotal || 0,
+      bankerShortfall: state.bankerShortfall || 0,
+      dealerCumulativeNet: state.dealerCumulativeNet || 0
     };
   }
 
@@ -3694,10 +3734,13 @@ const RELEASE = 'v002';
     state.roundStartBankerSeat = snap.roundStartBankerSeat;
     state.initialMatchScores = snap.initialMatchScores.slice();
     state.seenPrefix = snap.seenPrefix.slice();
-    state.log = snap.log.map(l => Object.assign({}, l, l.nets ? { nets: l.nets.slice() } : null));
+    state.log = snap.log.map(cloneLogEntry);
     state.puzzleId = snap.puzzleId;
     state.cryptoVerified = snap.cryptoVerified;
     state.nextBankerSeat = snap.nextBankerSeat;
+    state.rebuyTotal = snap.rebuyTotal || 0;
+    state.bankerShortfall = snap.bankerShortfall || 0;
+    state.dealerCumulativeNet = snap.dealerCumulativeNet || 0;
   }
 
   function pushUndo(state, skip) {
@@ -3715,6 +3758,8 @@ const RELEASE = 'v002';
     state.future.push(cloneSnapshot(state));
     const snap = state.history.pop();
     restoreSnapshot(state, snap);
+    // Monotonic seq/epoch on undo so clients never drop rollback snapshots as stale.
+    bumpControllerEpoch(state);
     return true;
   }
 
@@ -3723,6 +3768,7 @@ const RELEASE = 'v002';
     state.history.push(cloneSnapshot(state));
     const snap = state.future.pop();
     restoreSnapshot(state, snap);
+    bumpControllerEpoch(state);
     return true;
   }
 
@@ -3733,7 +3779,7 @@ const RELEASE = 'v002';
       state.seenCards = [];
       state.shoeCount++;
       state.reshuffledThisRound = true;
-      state.log.push({ kind: 'shuffle', shoeCount: state.shoeCount });
+      pushLog(state, { kind: 'shuffle', shoeCount: state.shoeCount });
     }
     const card = stdCard(state.shoe[state.shoeIndex++]);
     state.roundDealtLog.push(card);
@@ -3752,29 +3798,36 @@ const RELEASE = 'v002';
       state.seenCards = [];
       state.shoeCount++;
       state.reshuffledThisRound = true;
-      state.log.push({ kind: 'shuffle', shoeCount: state.shoeCount });
+      pushLog(state, { kind: 'shuffle', shoeCount: state.shoeCount });
     }
   }
 
   function freeRebuy(state, seatIdx, amount) {
+    if (!Number.isInteger(seatIdx)) return false;
     const seat = state.players[seatIdx];
     if (!seat) return false;
-    const target = roundChips(amount || state.rules.startChips);
-    if (seat.chips >= state.rules.minBet) return false;
+    if (amount !== undefined && (!isFiniteNum(amount) || Number(amount) <= 0)) return false;
+    const target = roundChips(amount !== undefined ? Number(amount) : state.rules.startChips);
+    if (seat.chips >= state.rules.minBet || target < state.rules.minBet) return false;
+    const delta = roundChips(target - seat.chips);
     seat.chips = target;
     seat.pendingBet = Math.min(state.rules.defaultBet, target);
-    state.log.push({ kind: 'rebuy', seat: seatIdx, amount: target });
+    state.rebuyTotal = roundChips((state.rebuyTotal || 0) + delta);
+    state.seq = (state.seq || 0) + 1;
+    pushLog(state, { kind: 'rebuy', roundNo: state.roundNo, seat: seatIdx, amount: target });
     return true;
   }
 
   function setBet(state, seatIdx, amount) {
     if (state.phase !== 'betting' && state.phase !== 'resolved') return false;
+    if (!Number.isInteger(seatIdx) || !isFiniteNum(amount)) return false;
     const seat = state.players[seatIdx];
     if (!seat) return false;
     if (seatIdx === state.bankerSeat) return false;
     if (seat.chips < state.rules.minBet) return false;
-    const clamped = Math.max(state.rules.minBet, Math.min(state.rules.maxBet, Math.min(seat.chips, Math.round(Number(amount) || state.rules.minBet))));
+    const clamped = Math.max(state.rules.minBet, Math.min(state.rules.maxBet, Math.min(seat.chips, Math.round(Number(amount)))));
     seat.pendingBet = roundChips(clamped);
+    state.seq = (state.seq || 0) + 1;
     return true;
   }
 
@@ -3799,18 +3852,38 @@ const RELEASE = 'v002';
 
   function dealRound(state, opts) {
     const o = opts || {};
+    if (typeof o.reqId === 'string' && o.reqId && Array.isArray(state.seenReqIds) && state.seenReqIds.includes(o.reqId)) {
+      return { ok: true, duplicate: true, phase: state.phase };
+    }
+    if (isFiniteNum(o.seq) && Number(o.seq) < (state.seq || 0)) {
+      return { ok: false, stale: true, error: 'stale_seq', phase: state.phase };
+    }
+    if (isFiniteNum(o.controllerEpoch) && Number(o.controllerEpoch) < (state.controllerEpoch || 0)) {
+      return { ok: false, stale: true, error: 'stale_epoch', phase: state.phase };
+    }
     if (state.phase !== 'betting' && state.phase !== 'resolved') return { ok: false, error: 'invalid_phase' };
+
+    // Read-only pre-check across all seats BEFORE mutating undo/banker/shoe/chips.
+    let nextBanker = state.bankerSeat;
+    if (o.bankerSeat !== undefined) {
+      nextBanker = Number.isInteger(o.bankerSeat) ? o.bankerSeat : -1;
+    } else if (state.roundNo > 0 && state.rules.bankerMode !== 'fixed') {
+      nextBanker = state.nextBankerSeat;
+    }
+    if (state.rules.bankerMode === 'fixed' || state.players.length < 2) nextBanker = -1;
+    else if (!Number.isInteger(nextBanker) || nextBanker < 0 || nextBanker >= state.players.length) nextBanker = state.players.length - 1;
+
+    for (let i = 0; i < state.players.length; i++) {
+      if (i === nextBanker) continue;
+      const p = state.players[i];
+      if (p.chips < state.rules.minBet && p.isHuman && !o.autoRebuy) {
+        return { ok: false, error: 'insufficient_chips', seat: i };
+      }
+    }
+
     if (!o.skipUndo && state.roundNo > 0) pushUndo(state, false);
 
-    // Apply banker rotation from previous round (unless explicit override)
-    if (o.bankerSeat !== undefined) {
-      state.bankerSeat = o.bankerSeat;
-    } else if (state.roundNo > 0 && state.rules.bankerMode !== 'fixed') {
-      state.bankerSeat = state.nextBankerSeat;
-    }
-    if (state.rules.bankerMode === 'fixed') state.bankerSeat = -1;
-    else if (state.bankerSeat < 0 || state.bankerSeat >= state.players.length) state.bankerSeat = state.players.length - 1;
-
+    state.bankerSeat = nextBanker;
     if (!o.keepShoe) maybeReshuffleBeforeRound(state, o.rng);
 
     state.roundNo++;
@@ -3841,22 +3914,21 @@ const RELEASE = 'v002';
         continue;
       }
       if (p.chips < state.rules.minBet) {
-        if (!p.isHuman || o.autoRebuy) {
-          p.chips = state.rules.startChips;
-          p.roundStartChips = state.rules.startChips;
-          state.log.push({ kind: 'rebuy', seat: i, amount: state.rules.startChips });
-        } else {
-          return { ok: false, error: 'insufficient_chips', seat: i };
-        }
+        const delta = roundChips(state.rules.startChips - p.chips);
+        p.chips = state.rules.startChips;
+        p.roundStartChips = state.rules.startChips;
+        state.rebuyTotal = roundChips((state.rebuyTotal || 0) + delta);
+        pushLog(state, { kind: 'rebuy', roundNo: state.roundNo, seat: i, amount: state.rules.startChips });
       }
-      const chosen = o.bets && o.bets[i] !== undefined ? o.bets[i] : p.pendingBet;
+      const rawChosen = o.bets && o.bets[i] !== undefined ? o.bets[i] : p.pendingBet;
+      const chosen = isFiniteNum(rawChosen) ? Number(rawChosen) : (isFiniteNum(p.pendingBet) ? Number(p.pendingBet) : state.rules.defaultBet);
       const bet = roundChips(Math.max(state.rules.minBet, Math.min(state.rules.maxBet, Math.min(p.chips, chosen))));
       p.pendingBet = bet;
       p.bet = bet;
       p.chips = roundChips(p.chips - bet);
     }
     state.roundBets = state.players.map(p => p.bet);
-    state.log.push({ kind: 'round_start', roundNo: state.roundNo, bankerSeat: state.bankerSeat, bets: state.roundBets.slice() });
+    pushLog(state, { kind: 'round_start', roundNo: state.roundNo, bankerSeat: state.bankerSeat, bets: state.roundBets.slice() });
 
     // Classic Taiwan Ten and a Half initial deal: 1 FACE-DOWN hole card each (players then banker)
     const order = getActivePlayersOrder(state);
@@ -3867,9 +3939,10 @@ const RELEASE = 'v002';
     state.dealer.cards.push(bankerHole);
     if (state.bankerSeat >= 0) state.players[state.bankerSeat].cards.push(bankerHole);
 
-    // Optional instant dealer peek if dealerNaturalInstant (only meaningful if dealer was given 2 cards via puzzle/hook)
     state.phase = 'playing';
     state.activeSeat = order[0] !== undefined ? order[0] : -1;
+    state.seq = (state.seq || 0) + 1;
+    recordReqId(state, o.reqId);
     advanceToNextPlayableSeat(state);
     return { ok: true, phase: state.phase };
   }
@@ -4003,13 +4076,21 @@ const RELEASE = 'v002';
       bp.outcome = 'banker';
       bp.mult = 0;
       bp.roundNet = bankerActualNet;
-      bp.chips = roundChips(Math.max(0, bp.chips + bankerActualNet));
+      const nextBankerChips = roundChips(bp.chips + bankerActualNet);
+      if (nextBankerChips < 0) {
+        state.bankerShortfall = roundChips((state.bankerShortfall || 0) + (-nextBankerChips));
+        bp.chips = 0;
+      } else {
+        bp.chips = nextBankerChips;
+      }
       bp.stats.hands++;
       if (bankerActualNet > 0) bp.stats.wins++;
       else if (bankerActualNet < 0) bp.stats.losses++;
       else bp.stats.pushes++;
       if (dEval.tier >= 2 && bankerActualNet > 0) bp.stats.specials++;
       bp.stats.netTotal = normZero(roundChips(bp.stats.netTotal + bankerActualNet));
+    } else {
+      state.dealerCumulativeNet = normZero(roundChips((state.dealerCumulativeNet || 0) + bankerActualNet));
     }
 
     // Decide next banker seat for rotate / winner_takes
@@ -4023,8 +4104,9 @@ const RELEASE = 'v002';
 
     state.phase = 'resolved';
     state.activeSeat = -1;
-    state.log.push({
+    pushLog(state, {
       kind: 'settle',
+      roundNo: state.roundNo,
       dealerHalf: dEval.halfPoints,
       dealerKind: dEval.kind,
       dealerBust: dEval.isBust,
@@ -4056,6 +4138,26 @@ const RELEASE = 'v002';
 
   function applyAction(state, action, opts) {
     const o = opts || {};
+    // Guard idempotency / packet order / controller epoch BEFORE phase checks.
+    if (typeof o.reqId === 'string' && o.reqId && Array.isArray(state.seenReqIds) && state.seenReqIds.includes(o.reqId)) {
+      return { ok: true, duplicate: true, phase: state.phase };
+    }
+    if (isFiniteNum(o.seq) && Number(o.seq) < (state.seq || 0)) {
+      return { ok: false, stale: true, error: 'stale_seq', phase: state.phase };
+    }
+    if (isFiniteNum(o.controllerEpoch) && Number(o.controllerEpoch) < (state.controllerEpoch || 0)) {
+      return { ok: false, stale: true, error: 'stale_epoch', phase: state.phase };
+    }
+    if (isFiniteNum(o.expectedRoundNo) && Number(o.expectedRoundNo) !== state.roundNo) {
+      return { ok: false, stale: true, error: 'stale_round', phase: state.phase };
+    }
+    if (typeof o.expectedPhase === 'string' && o.expectedPhase !== state.phase) {
+      return { ok: false, stale: true, error: 'stale_phase', phase: state.phase };
+    }
+    if (Number.isInteger(o.expectedSeat) && o.expectedSeat !== state.activeSeat) {
+      return { ok: false, stale: true, error: 'stale_seat', phase: state.phase };
+    }
+
     const legal = getLegalActions(state);
     if (!legal.includes(action)) return { ok: false, error: 'illegal_action', action, legal };
 
@@ -4069,14 +4171,16 @@ const RELEASE = 'v002';
         p.cards.push(c);
         const ev = evalHand(p.cards, state.rules);
         state.roundActions.push({ seat: s, action: 'H' });
-        state.log.push({ kind: 'action', seat: s, action: 'hit', card: c, halfPoints: ev.halfPoints, cardCount: ev.count });
+        pushLog(state, { kind: 'action', roundNo: state.roundNo, seat: s, action: 'hit', card: c, halfPoints: ev.halfPoints, cardCount: ev.count });
         if (ev.isBust || ev.count >= 5 || ev.halfPoints >= TARGET_HALF) p.done = true;
       } else if (action === 'stand') {
         p.done = true;
         const ev = evalHand(p.cards, state.rules);
         state.roundActions.push({ seat: s, action: 'S' });
-        state.log.push({ kind: 'action', seat: s, action: 'stand', halfPoints: ev.halfPoints, cardCount: ev.count });
+        pushLog(state, { kind: 'action', roundNo: state.roundNo, seat: s, action: 'stand', halfPoints: ev.halfPoints, cardCount: ev.count });
       }
+      state.seq = (state.seq || 0) + 1;
+      recordReqId(state, o.reqId);
       advanceToNextPlayableSeat(state);
       return { ok: true, phase: state.phase };
     }
@@ -4089,20 +4193,47 @@ const RELEASE = 'v002';
         if (state.bankerSeat >= 0) state.players[state.bankerSeat].cards.push(c);
         const dEv = evalHand(state.dealer.cards, state.rules);
         state.roundActions.push({ seat: seatMark, action: 'BH' });
-        state.log.push({ kind: 'banker_hit', card: c, halfPoints: dEv.halfPoints, cardCount: dEv.count });
+        pushLog(state, { kind: 'banker_hit', roundNo: state.roundNo, card: c, halfPoints: dEv.halfPoints, cardCount: dEv.count });
         if (dEv.isBust || dEv.count >= 5 || dEv.halfPoints >= TARGET_HALF) {
           settleRound(state);
         }
       } else if (action === 'stand') {
         const dEv = evalHand(state.dealer.cards, state.rules);
         state.roundActions.push({ seat: seatMark, action: 'BS' });
-        state.log.push({ kind: 'banker_stand', halfPoints: dEv.halfPoints, cardCount: dEv.count });
+        pushLog(state, { kind: 'banker_stand', roundNo: state.roundNo, halfPoints: dEv.halfPoints, cardCount: dEv.count });
         settleRound(state);
       }
+      state.seq = (state.seq || 0) + 1;
+      recordReqId(state, o.reqId);
       return { ok: true, phase: state.phase };
     }
 
     return { ok: false, error: 'unsupported_phase' };
+  }
+
+  function sanitizeLogForPlayer(state, viewerSeat) {
+    const raw = Array.isArray(state.log) ? state.log.slice(-80) : [];
+    const isResolved = state.phase === 'resolved';
+    return raw.map(entry => {
+      const out = cloneLogEntry(entry);
+      if (out.kind === 'action' && !isResolved) {
+        const sameOrUnknownRound = out.roundNo === undefined || out.roundNo === state.roundNo;
+        if (sameOrUnknownRound && out.seat !== viewerSeat) {
+          out.halfPoints = null;
+        }
+      }
+      return out;
+    });
+  }
+
+  function sanitizeStateForPlayer(state, viewerSeat, opts) {
+    const safeViewer = Number.isInteger(viewerSeat) ? viewerSeat : null;
+    const vs = getVisibleState(state, safeViewer, opts);
+    return Object.assign({}, vs, {
+      seq: state.seq || 0,
+      controllerEpoch: state.controllerEpoch || 0,
+      log: sanitizeLogForPlayer(state, safeViewer)
+    });
   }
 
   // Strictly zero-peek view for AI, Eval, Spectators, and Pass & Play privacy
@@ -4125,7 +4256,7 @@ const RELEASE = 'v002';
     // Collect viewer's known cards for exact card tracking / DP (public seenCards + viewer's own unrevealed hole card!)
     const knownForStats = state.seenCards.slice();
     if (!isResolved) {
-      if (viewerSeat !== null && viewerSeat !== undefined && viewerSeat >= 0 && state.players[viewerSeat]) {
+      if (Number.isInteger(viewerSeat) && viewerSeat >= 0 && state.players[viewerSeat]) {
         const vp = state.players[viewerSeat];
         if (vp.cards.length > 0 && !(viewerSeat === state.bankerSeat && !state.dealer.holeHidden)) {
           knownForStats.push(vp.cards[0]);
@@ -4230,7 +4361,10 @@ const RELEASE = 'v002';
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i];
       if (line.startsWith('RULES:')) rules = decodeRulesCode(line.slice(6).trim());
-      else if (line.startsWith('BANKER_SEAT:')) bankerSeat = Number(line.slice(12).trim());
+      else if (line.startsWith('BANKER_SEAT:')) {
+        const rawSeat = Number(line.slice(12).trim());
+        bankerSeat = Number.isInteger(rawSeat) ? rawSeat : -1;
+      }
       else if (line.startsWith('INITIAL_SCORES:')) {
         const raw = line.slice(15).trim();
         if (raw) initialScores = raw.split(',').map(Number).filter(n => Number.isFinite(n));
@@ -4466,7 +4600,10 @@ const RELEASE = 'v002';
     dealRound,
     getLegalActions,
     applyAction,
+    bumpControllerEpoch,
     getVisibleState,
+    sanitizeStateForPlayer,
+    sanitizeLogForPlayer,
     exportRecord,
     importRecord,
     buildPuzzleDeck,
@@ -5174,10 +5311,15 @@ const RELEASE = 'v002';
     isHost: false,
     mySeat: 0,
     p2pPeers: [],
+    p2pSeatMap: new Map(),
+    p2pSyncedSeq: -1,
+    p2pSyncedRound: -1,
     p2pSession: null,
     p2pLastProof: null,
     toastTimer: null,
     pendingUndoReq: null,
+    pendingReqSeq: 0,
+    lastRecordedRoundKey: '',
     remoteState: null,
     puzzleChecked: false,
     puzzleOutcome: null,
@@ -5460,7 +5602,11 @@ const RELEASE = 'v002';
   function startNewGame(opts) {
     cancelAiTimer();
     const o = opts || {};
-    appState.mode = o.mode || appState.mode;
+    const nextMode = o.mode || appState.mode;
+    if (nextMode !== 'p2p' && appState.transport) {
+      closeP2pTransport();
+    }
+    appState.mode = nextMode;
     if (appState.mode === 'puzzle') appState.mode = 'solo';
     appState.rules = Core.normalizeRules(o.rules || appState.rules);
     const seats = o.seats || buildSeatConfigs(appState.rules, appState.mode);
@@ -5473,12 +5619,18 @@ const RELEASE = 'v002';
     appState.resultDismissedRound = -1;
     appState.curtainClearedKey = '';
     appState.curtainSeat = null;
+    appState.lastRecordedRoundKey = '';
     appState.puzzleChecked = false;
     appState.puzzleOutcome = null;
     appState.remoteState = null;
 
     if (o.autoDeal !== false) {
       Core.dealRound(appState.game, { autoRebuy: true, skipUndo: true });
+    }
+    if (appState.mode === 'p2p' && appState.isHost && appState.p2pSeatMap.size > 0) {
+      for (const seatIdx of appState.p2pSeatMap.values()) {
+        if (appState.game.players[seatIdx]) appState.game.players[seatIdx].isHuman = true;
+      }
     }
     renderAll();
     scheduleAiIfNeeded();
@@ -5515,6 +5667,9 @@ const RELEASE = 'v002';
   function recordSettlementToPersistentScores() {
     const g = appState.game;
     if (!g || g.phase !== 'resolved' || g.puzzleId) return;
+    const roundKey = g.roundNo + ':' + g.shoeCount;
+    if (appState.lastRecordedRoundKey === roundKey) return;
+    appState.lastRecordedRoundKey = roundKey;
     const bucket = isMultiplayer() ? appState.multiScores : appState.soloScores;
     const hero = g.players[0];
     if (!hero) return;
@@ -5528,6 +5683,11 @@ const RELEASE = 'v002';
     persistPrefs();
   }
 
+  function nextReqId(prefix) {
+    appState.pendingReqSeq++;
+    return (prefix || 'act') + ':' + appState.mySeat + ':' + appState.pendingReqSeq + ':' + Date.now().toString(36);
+  }
+
   function handlePlayerMove(action) {
     const g = appState.game;
     if (!g) return;
@@ -5537,7 +5697,11 @@ const RELEASE = 'v002';
         appState.transport.sendTo(appState.transport.hostPeerId, {
           type: 'tnh_action',
           action,
-          seat: appState.mySeat
+          seat: appState.mySeat,
+          reqId: nextReqId('p2p'),
+          roundNo: appState.remoteState ? appState.remoteState.roundNo : g.roundNo,
+          seq: appState.remoteState ? appState.remoteState.seq : undefined,
+          controllerEpoch: appState.remoteState ? appState.remoteState.controllerEpoch : undefined
         });
       }
       return;
@@ -5594,14 +5758,31 @@ const RELEASE = 'v002';
     }
 
     if (!isAiTurn) return;
+    const snapEpoch = g.controllerEpoch || 0;
+    const snapRound = g.roundNo;
+    const snapPhase = g.phase;
+    const snapSeat = g.activeSeat;
     appState.aiTimer = setTimeout(() => {
-      if (!appState.game) return;
-      const vs = Core.getVisibleState(appState.game, viewer, { fairStrict: true });
+      appState.aiTimer = null;
+      const cur = appState.game;
+      if (!cur || appState.mode === 'spectate') return;
+      if (appState.mode === 'p2p' && !appState.isHost) return;
+      if ((cur.controllerEpoch || 0) !== snapEpoch || cur.roundNo !== snapRound || cur.phase !== snapPhase || cur.activeSeat !== snapSeat) return;
+      if (cur.phase === 'playing' && (!cur.players[cur.activeSeat] || cur.players[cur.activeSeat].isHuman)) return;
+      if (cur.phase === 'banker_turn' && Core.isBankerHuman(cur)) return;
+      const vs = Core.getVisibleState(cur, viewer, { fairStrict: true });
       const act = AI.chooseAction(vs, level);
       if (!act) return;
-      const prevPhase = appState.game.phase;
-      Core.applyAction(appState.game, act, { skipUndo: true });
-      if (prevPhase !== 'resolved' && appState.game.phase === 'resolved') {
+      const prevPhase = cur.phase;
+      const res = Core.applyAction(cur, act, {
+        skipUndo: true,
+        controllerEpoch: snapEpoch,
+        expectedRoundNo: snapRound,
+        expectedPhase: snapPhase,
+        expectedSeat: snapSeat
+      });
+      if (!res.ok) return;
+      if (prevPhase !== 'resolved' && cur.phase === 'resolved') {
         recordSettlementToPersistentScores();
       }
       if (appState.mode === 'p2p' && appState.isHost) broadcastP2pState();
@@ -5657,13 +5838,14 @@ const RELEASE = 'v002';
     const evalBtn = el('evalToggleBtn');
     const newBtn = el('newRoundBtn');
     const modeBtn = el('modeBtn');
-    if (undoBtn) undoBtn.disabled = !(g && Core.canUndo(g)) && appState.mode !== 'p2p';
-    if (redoBtn) redoBtn.disabled = !(g && Core.canRedo(g));
+    const isRemoteGuest = appState.mode === 'p2p' && !appState.isHost;
+    if (undoBtn) undoBtn.disabled = !(g && Core.canUndo(g)) || isRemoteGuest || appState.mode === 'spectate';
+    if (redoBtn) redoBtn.disabled = !(g && Core.canRedo(g)) || isRemoteGuest || appState.mode === 'spectate';
     if (evalBtn) {
       evalBtn.setAttribute('aria-pressed', appState.evalOn ? 'true' : 'false');
       evalBtn.classList.toggle('active', appState.evalOn);
     }
-    if (newBtn) newBtn.disabled = appState.mode === 'spectate';
+    if (newBtn) newBtn.disabled = appState.mode === 'spectate' || isRemoteGuest;
     if (modeBtn) modeBtn.disabled = false;
 
     if (!vs) return;
@@ -5752,7 +5934,8 @@ const RELEASE = 'v002';
         (appState.mode !== 'p2p' || vs.bankerSeat === appState.mySeat));
 
     const legal = Array.isArray(vs.legalActions) ? vs.legalActions : [];
-    const evalOk = canSeatUseEval(viewer === null ? 0 : viewer);
+    const curtainOpen = appState.curtainSeat !== null;
+    const evalOk = !curtainOpen && canSeatUseEval(viewer === null ? 0 : viewer);
     let recAct = null;
     if (evalOk && myTurn) {
       const evInfo = AI.evaluateState(vs);
@@ -5760,11 +5943,11 @@ const RELEASE = 'v002';
     }
 
     if (hitBtn) {
-      hitBtn.disabled = !myTurn || !legal.includes('hit');
+      hitBtn.disabled = curtainOpen || !myTurn || !legal.includes('hit');
       hitBtn.classList.toggle('eval-rec', recAct === 'hit');
     }
     if (standBtn) {
-      standBtn.disabled = !myTurn || !legal.includes('stand');
+      standBtn.disabled = curtainOpen || !myTurn || !legal.includes('stand');
       standBtn.classList.toggle('eval-rec', recAct === 'stand');
     }
   }
@@ -6178,24 +6361,27 @@ const RELEASE = 'v002';
     const logEl = el('actionLog');
     const g = appState.game;
     const remote = appState.remoteState;
-    const logList = (remote && Array.isArray(remote.log)) ? remote.log : (g && Array.isArray(g.log) ? g.log : null);
+    const logList = (remote && Array.isArray(remote.log))
+      ? remote.log
+      : (g && Array.isArray(g.log) ? Core.sanitizeLogForPlayer(g, getViewerSeat()) : null);
     const players = (remote && Array.isArray(remote.players)) ? remote.players : (g && Array.isArray(g.players) ? g.players : []);
     if (!logEl || !logList) return;
     const frag = document.createDocumentFragment();
     for (const entry of logList) {
       const li = document.createElement('li');
+      const ptsTxt = (entry.halfPoints === null || entry.halfPoints === undefined) ? '?' : Core.fmtHalf(entry.halfPoints);
       if (entry.kind === 'round_start') {
         li.className = 'log-round';
         const bName = entry.bankerSeat >= 0 ? seatDisplayName(players[entry.bankerSeat]) : t('bankerLabel');
         li.textContent = t('logRoundStart', { n: entry.roundNo, banker: bName });
       } else if (entry.kind === 'action') {
         const name = seatDisplayName(players[entry.seat]);
-        if (entry.action === 'hit') li.textContent = t('logHit', { name, card: Core.cardText(entry.card), pts: Core.fmtHalf(entry.halfPoints) });
-        else li.textContent = t('logStand', { name, pts: Core.fmtHalf(entry.halfPoints) });
+        if (entry.action === 'hit') li.textContent = t('logHit', { name, card: Core.cardText(entry.card), pts: ptsTxt });
+        else li.textContent = t('logStand', { name, pts: ptsTxt });
       } else if (entry.kind === 'banker_hit') {
-        li.textContent = t('logHit', { name: t('bankerLabel'), card: Core.cardText(entry.card), pts: Core.fmtHalf(entry.halfPoints) });
+        li.textContent = t('logHit', { name: t('bankerLabel'), card: Core.cardText(entry.card), pts: ptsTxt });
       } else if (entry.kind === 'banker_stand') {
-        li.textContent = t('logStand', { name: t('bankerLabel'), pts: Core.fmtHalf(entry.halfPoints) });
+        li.textContent = t('logStand', { name: t('bankerLabel'), pts: ptsTxt });
       } else if (entry.kind === 'settle') {
         li.textContent = t('logSettle', { pts: Core.fmtHalf(entry.dealerHalf) });
       } else if (entry.kind === 'shuffle') {
@@ -6350,6 +6536,7 @@ const RELEASE = 'v002';
 
   function requestUndo() {
     const g = appState.game;
+    if (appState.mode === 'spectate' || (appState.mode === 'p2p' && !appState.isHost)) return;
     if (!g || !Core.canUndo(g)) {
       showToast(t('toastNoUndo'));
       return;
@@ -6365,18 +6552,24 @@ const RELEASE = 'v002';
     cancelAiTimer();
     Core.undo(g);
     appState.resultDismissedRound = -1;
+    appState.curtainClearedKey = '';
+    appState.lastRecordedRoundKey = '';
     renderAll();
     showToast(t('toastUndoOk'));
   }
 
   function handleRedo() {
     const g = appState.game;
+    if (appState.mode === 'spectate' || (appState.mode === 'p2p' && !appState.isHost)) return;
     if (!g || !Core.canRedo(g)) {
       showToast(t('toastNoRedo'));
       return;
     }
     cancelAiTimer();
     Core.redo(g);
+    appState.curtainClearedKey = '';
+    appState.lastRecordedRoundKey = '';
+    if (appState.mode === 'p2p' && appState.isHost) broadcastP2pState();
     renderAll();
   }
 
@@ -6500,12 +6693,21 @@ const RELEASE = 'v002';
 
   // ---- P2P & Mental Poker SRA Protocol ----
   function closeP2pTransport() {
+    cancelAiTimer();
+    if (appState.toastTimer) { clearTimeout(appState.toastTimer); appState.toastTimer = null; }
     if (appState.transport) {
       appState.transport.close();
       appState.transport = null;
     }
     appState.roomCode = '';
+    appState.isHost = false;
+    appState.mySeat = 0;
     appState.p2pPeers = [];
+    appState.p2pSeatMap.clear();
+    appState.p2pSyncedSeq = -1;
+    appState.p2pSyncedRound = -1;
+    appState.p2pSession = null;
+    appState.p2pLastProof = null;
     appState.remoteState = null;
     const info = el('p2pRoomInfo');
     if (info) info.hidden = true;
@@ -6527,30 +6729,12 @@ const RELEASE = 'v002';
     appState.p2pLastProof = res;
     // Assign cryptoVerified AFTER dealRound()!
     g.cryptoVerified = res.ok;
+    g.seq = (g.seq || 0) + 1;
     broadcastP2pState();
   }
 
   function sanitizeStateForWire(g, viewerSeat) {
-    const vs = Core.getVisibleState(g, viewerSeat, { fairStrict: true });
-    return {
-      rules: vs.rules,
-      phase: vs.phase,
-      roundNo: vs.roundNo,
-      bankerSeat: vs.bankerSeat,
-      nextBankerSeat: vs.nextBankerSeat,
-      shoeCount: vs.shoeCount,
-      reshuffledThisRound: vs.reshuffledThisRound,
-      shoeStats: vs.shoeStats,
-      seenCards: Array.isArray(vs.seenCards) ? vs.seenCards : [],
-      knownCards: Array.isArray(vs.knownCards) ? vs.knownCards : [],
-      dealer: vs.dealer,
-      activeSeat: vs.activeSeat,
-      legalActions: Array.isArray(vs.legalActions) ? vs.legalActions : [],
-      players: Array.isArray(vs.players) ? vs.players : [],
-      log: Array.isArray(g.log) ? g.log.slice(-80) : [],
-      puzzleId: vs.puzzleId,
-      cryptoVerified: vs.cryptoVerified
-    };
+    return Core.sanitizeStateForPlayer(g, viewerSeat, { fairStrict: true });
   }
 
   function broadcastP2pState() {
@@ -6562,9 +6746,14 @@ const RELEASE = 'v002';
         const clean = sanitizeStateForWire(g, null);
         appState.transport.sendTo(peerId, { type: 'tnh_state', state: clean });
       } else {
-        const seatIdx = Math.max(1, appState.p2pPeers.indexOf(peerId) + 1);
-        const clean = sanitizeStateForWire(g, Math.min(seatIdx, g.players.length - 1));
-        appState.transport.sendTo(peerId, { type: 'tnh_state', state: clean, assignedSeat: Math.min(seatIdx, g.players.length - 1) });
+        const seatIdx = appState.p2pSeatMap.get(peerId);
+        if (!Number.isInteger(seatIdx)) {
+          const clean = sanitizeStateForWire(g, null);
+          appState.transport.sendTo(peerId, { type: 'tnh_state', state: clean });
+          continue;
+        }
+        const clean = sanitizeStateForWire(g, seatIdx);
+        appState.transport.sendTo(peerId, { type: 'tnh_state', state: clean, assignedSeat: seatIdx });
       }
     }
     updateRoomInfoUI();
@@ -6626,22 +6815,33 @@ const RELEASE = 'v002';
         }
       },
       onPeerJoin: (pid, peerRole) => {
-        if (!isHost) return;
-        if (peerRole !== 'spectator' && !appState.p2pPeers.includes(pid)) {
-          appState.p2pPeers.push(pid);
-          const seatIdx = Math.min(appState.p2pPeers.length, appState.game.players.length - 1);
-          appState.game.players[seatIdx].isHuman = true;
+        if (!isHost || !appState.game) return;
+        if (peerRole !== 'spectator' && !appState.p2pSeatMap.has(pid)) {
+          const used = new Set(appState.p2pSeatMap.values());
+          let freeSeat = -1;
+          for (let s = 1; s < appState.game.players.length; s++) {
+            if (!used.has(s)) { freeSeat = s; break; }
+          }
+          if (freeSeat < 0) {
+            appState.transport.sendTo(pid, { type: '_rejected', reason: 'room_full' });
+            return;
+          }
+          appState.p2pSeatMap.set(pid, freeSeat);
+          appState.p2pPeers = Array.from(appState.p2pSeatMap.keys());
+          appState.game.players[freeSeat].isHuman = true;
+          Core.bumpControllerEpoch(appState.game);
         }
         runP2pCryptoSealAndSync();
         renderAll();
       },
       onPeerLeave: (pid) => {
         if (!isHost || !appState.game) return;
-        const idx = appState.p2pPeers.indexOf(pid);
-        if (idx >= 0) {
-          const seatIdx = Math.min(idx + 1, appState.game.players.length - 1);
-          appState.game.players[seatIdx].isHuman = false;
-          appState.p2pPeers.splice(idx, 1);
+        const seatIdx = appState.p2pSeatMap.get(pid);
+        if (Number.isInteger(seatIdx)) {
+          if (appState.game.players[seatIdx]) appState.game.players[seatIdx].isHuman = false;
+          appState.p2pSeatMap.delete(pid);
+          appState.p2pPeers = Array.from(appState.p2pSeatMap.keys());
+          Core.bumpControllerEpoch(appState.game);
           scheduleAiIfNeeded();
         }
         broadcastP2pState();
@@ -6650,16 +6850,23 @@ const RELEASE = 'v002';
       onMessage: (msg, fromPeerId) => {
         if (!msg) return;
         if (isHost && appState.game) {
-          const peerIdx = fromPeerId ? appState.p2pPeers.indexOf(fromPeerId) : -1;
-          const peerSeat = peerIdx >= 0 ? Math.min(peerIdx + 1, appState.game.players.length - 1) : Number(msg.seat);
+          // Strict seat lookup — reject spectators / unregistered peers (never trust msg.seat).
+          const peerSeat = fromPeerId ? appState.p2pSeatMap.get(fromPeerId) : undefined;
+          if (!Number.isInteger(peerSeat)) return;
           if (msg.type === 'tnh_action' && msg.action) {
             const g = appState.game;
             if (g.phase === 'playing' || g.phase === 'banker_turn') {
               const expectedSeat = g.phase === 'banker_turn' ? g.bankerSeat : g.activeSeat;
               if (peerSeat === expectedSeat) {
                 const prevPhase = g.phase;
-                const res = Core.applyAction(g, msg.action, { skipUndo: true });
-                if (res.ok) {
+                const res = Core.applyAction(g, msg.action, {
+                  skipUndo: true,
+                  reqId: msg.reqId,
+                  seq: msg.seq,
+                  controllerEpoch: msg.controllerEpoch,
+                  expectedRoundNo: msg.roundNo
+                });
+                if (res.ok && !res.duplicate) {
                   if (prevPhase !== 'resolved' && g.phase === 'resolved') {
                     recordSettlementToPersistentScores();
                   }
@@ -6669,7 +6876,7 @@ const RELEASE = 'v002';
                 }
               }
             }
-          } else if (msg.type === 'tnh_bet' && Number.isFinite(Number(msg.amount))) {
+          } else if (msg.type === 'tnh_bet' && typeof msg.amount !== 'boolean' && msg.amount !== null && msg.amount !== '' && Number.isFinite(Number(msg.amount))) {
             if (peerSeat >= 1 && Core.setBet(appState.game, peerSeat, Number(msg.amount))) {
               broadcastP2pState();
               renderAll();
@@ -6681,7 +6888,13 @@ const RELEASE = 'v002';
             }
           }
         } else if (!isHost && msg.type === 'tnh_state' && msg.state) {
-          if (msg.assignedSeat !== undefined) appState.mySeat = Number(msg.assignedSeat) || 1;
+          const incomingRound = Number.isInteger(msg.state.roundNo) ? msg.state.roundNo : 0;
+          const incomingSeq = Number.isInteger(msg.state.seq) ? msg.state.seq : 0;
+          if (incomingRound < appState.p2pSyncedRound) return;
+          if (incomingRound === appState.p2pSyncedRound && incomingSeq < appState.p2pSyncedSeq) return;
+          appState.p2pSyncedRound = incomingRound;
+          appState.p2pSyncedSeq = incomingSeq;
+          if (Number.isInteger(msg.assignedSeat)) appState.mySeat = msg.assignedSeat;
           appState.remoteState = Object.assign({}, msg.state, {
             players: Array.isArray(msg.state.players) ? msg.state.players : [],
             seenCards: Array.isArray(msg.state.seenCards) ? msg.state.seenCards : [],
@@ -6840,9 +7053,14 @@ const RELEASE = 'v002';
     el('redoBtn').addEventListener('click', handleRedo);
     el('undoAcceptBtn').addEventListener('click', () => {
       el('undoReqDialog').close();
+      if (appState.mode === 'spectate' || (appState.mode === 'p2p' && !appState.isHost)) return;
       if (appState.game && Core.canUndo(appState.game)) {
+        cancelAiTimer();
         Core.undo(appState.game);
         appState.resultDismissedRound = -1;
+        appState.curtainClearedKey = '';
+        appState.lastRecordedRoundKey = '';
+        if (appState.mode === 'p2p' && appState.isHost) broadcastP2pState();
         renderAll();
         showToast(t('toastUndoOk'));
       }
@@ -6860,10 +7078,12 @@ const RELEASE = 'v002';
       renderAll();
     });
     el('newRoundBtn').addEventListener('click', () => {
+      if (appState.mode === 'spectate' || (appState.mode === 'p2p' && !appState.isHost)) return;
       if (appState.game && appState.game.phase !== 'resolved' && appState.mode !== 'puzzle') {
         dealNextRound();
       } else {
         startNewGame({ mode: appState.mode === 'puzzle' ? 'solo' : appState.mode });
+        if (appState.mode === 'p2p' && appState.isHost) runP2pCryptoSealAndSync();
       }
     });
     el('modeBtn').addEventListener('click', () => {
@@ -6987,6 +7207,7 @@ const RELEASE = 'v002';
       setTimeout(() => URL.revokeObjectURL(u), 2000);
     });
     el('ioImportBtn').addEventListener('click', () => {
+      if (appState.mode === 'spectate' || (appState.mode === 'p2p' && !appState.isHost)) return;
       const res = Core.importRecord(el('ioTextarea').value);
       if (!res.ok) {
         el('ioStatus').textContent = t('toastImportFail', { err: res.error });

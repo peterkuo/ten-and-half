@@ -451,9 +451,46 @@
       puzzleId: o.puzzleId || null,
       cryptoVerified: null,
       nextBankerSeat: bankerSeat,
+      seq: 0,
+      controllerEpoch: 0,
+      seenReqIds: [],
+      rebuyTotal: 0,
+      bankerShortfall: 0,
+      dealerCumulativeNet: 0,
       history: [],
       future: []
     };
+  }
+
+  function isFiniteNum(v) {
+    return typeof v !== 'boolean' && v !== null && v !== '' && Number.isFinite(Number(v));
+  }
+
+  function pushLog(state, entry) {
+    if (!Array.isArray(state.log)) state.log = [];
+    state.log.push(entry);
+    if (state.log.length > 200) state.log.splice(0, state.log.length - 200);
+  }
+
+  function recordReqId(state, reqId) {
+    if (typeof reqId !== 'string' || !reqId) return;
+    if (!Array.isArray(state.seenReqIds)) state.seenReqIds = [];
+    state.seenReqIds.push(reqId);
+    if (state.seenReqIds.length > 200) state.seenReqIds.splice(0, state.seenReqIds.length - 200);
+  }
+
+  function bumpControllerEpoch(state) {
+    if (!state) return 0;
+    state.controllerEpoch = (state.controllerEpoch || 0) + 1;
+    state.seq = (state.seq || 0) + 1;
+    return state.controllerEpoch;
+  }
+
+  function cloneLogEntry(l) {
+    const out = Object.assign({}, l);
+    if (Array.isArray(l.nets)) out.nets = l.nets.slice();
+    if (Array.isArray(l.bets)) out.bets = l.bets.slice();
+    return out;
   }
 
   function cloneSnapshot(state) {
@@ -498,10 +535,13 @@
       roundStartBankerSeat: state.roundStartBankerSeat,
       initialMatchScores: state.initialMatchScores.slice(),
       seenPrefix: state.seenPrefix.slice(),
-      log: state.log.map(l => Object.assign({}, l, l.nets ? { nets: l.nets.slice() } : null)),
+      log: state.log.map(cloneLogEntry),
       puzzleId: state.puzzleId,
       cryptoVerified: state.cryptoVerified,
-      nextBankerSeat: state.nextBankerSeat
+      nextBankerSeat: state.nextBankerSeat,
+      rebuyTotal: state.rebuyTotal || 0,
+      bankerShortfall: state.bankerShortfall || 0,
+      dealerCumulativeNet: state.dealerCumulativeNet || 0
     };
   }
 
@@ -546,10 +586,13 @@
     state.roundStartBankerSeat = snap.roundStartBankerSeat;
     state.initialMatchScores = snap.initialMatchScores.slice();
     state.seenPrefix = snap.seenPrefix.slice();
-    state.log = snap.log.map(l => Object.assign({}, l, l.nets ? { nets: l.nets.slice() } : null));
+    state.log = snap.log.map(cloneLogEntry);
     state.puzzleId = snap.puzzleId;
     state.cryptoVerified = snap.cryptoVerified;
     state.nextBankerSeat = snap.nextBankerSeat;
+    state.rebuyTotal = snap.rebuyTotal || 0;
+    state.bankerShortfall = snap.bankerShortfall || 0;
+    state.dealerCumulativeNet = snap.dealerCumulativeNet || 0;
   }
 
   function pushUndo(state, skip) {
@@ -567,6 +610,8 @@
     state.future.push(cloneSnapshot(state));
     const snap = state.history.pop();
     restoreSnapshot(state, snap);
+    // Monotonic seq/epoch on undo so clients never drop rollback snapshots as stale.
+    bumpControllerEpoch(state);
     return true;
   }
 
@@ -575,6 +620,7 @@
     state.history.push(cloneSnapshot(state));
     const snap = state.future.pop();
     restoreSnapshot(state, snap);
+    bumpControllerEpoch(state);
     return true;
   }
 
@@ -585,7 +631,7 @@
       state.seenCards = [];
       state.shoeCount++;
       state.reshuffledThisRound = true;
-      state.log.push({ kind: 'shuffle', shoeCount: state.shoeCount });
+      pushLog(state, { kind: 'shuffle', shoeCount: state.shoeCount });
     }
     const card = stdCard(state.shoe[state.shoeIndex++]);
     state.roundDealtLog.push(card);
@@ -604,29 +650,36 @@
       state.seenCards = [];
       state.shoeCount++;
       state.reshuffledThisRound = true;
-      state.log.push({ kind: 'shuffle', shoeCount: state.shoeCount });
+      pushLog(state, { kind: 'shuffle', shoeCount: state.shoeCount });
     }
   }
 
   function freeRebuy(state, seatIdx, amount) {
+    if (!Number.isInteger(seatIdx)) return false;
     const seat = state.players[seatIdx];
     if (!seat) return false;
-    const target = roundChips(amount || state.rules.startChips);
-    if (seat.chips >= state.rules.minBet) return false;
+    if (amount !== undefined && (!isFiniteNum(amount) || Number(amount) <= 0)) return false;
+    const target = roundChips(amount !== undefined ? Number(amount) : state.rules.startChips);
+    if (seat.chips >= state.rules.minBet || target < state.rules.minBet) return false;
+    const delta = roundChips(target - seat.chips);
     seat.chips = target;
     seat.pendingBet = Math.min(state.rules.defaultBet, target);
-    state.log.push({ kind: 'rebuy', seat: seatIdx, amount: target });
+    state.rebuyTotal = roundChips((state.rebuyTotal || 0) + delta);
+    state.seq = (state.seq || 0) + 1;
+    pushLog(state, { kind: 'rebuy', roundNo: state.roundNo, seat: seatIdx, amount: target });
     return true;
   }
 
   function setBet(state, seatIdx, amount) {
     if (state.phase !== 'betting' && state.phase !== 'resolved') return false;
+    if (!Number.isInteger(seatIdx) || !isFiniteNum(amount)) return false;
     const seat = state.players[seatIdx];
     if (!seat) return false;
     if (seatIdx === state.bankerSeat) return false;
     if (seat.chips < state.rules.minBet) return false;
-    const clamped = Math.max(state.rules.minBet, Math.min(state.rules.maxBet, Math.min(seat.chips, Math.round(Number(amount) || state.rules.minBet))));
+    const clamped = Math.max(state.rules.minBet, Math.min(state.rules.maxBet, Math.min(seat.chips, Math.round(Number(amount)))));
     seat.pendingBet = roundChips(clamped);
+    state.seq = (state.seq || 0) + 1;
     return true;
   }
 
@@ -651,18 +704,38 @@
 
   function dealRound(state, opts) {
     const o = opts || {};
+    if (typeof o.reqId === 'string' && o.reqId && Array.isArray(state.seenReqIds) && state.seenReqIds.includes(o.reqId)) {
+      return { ok: true, duplicate: true, phase: state.phase };
+    }
+    if (isFiniteNum(o.seq) && Number(o.seq) < (state.seq || 0)) {
+      return { ok: false, stale: true, error: 'stale_seq', phase: state.phase };
+    }
+    if (isFiniteNum(o.controllerEpoch) && Number(o.controllerEpoch) < (state.controllerEpoch || 0)) {
+      return { ok: false, stale: true, error: 'stale_epoch', phase: state.phase };
+    }
     if (state.phase !== 'betting' && state.phase !== 'resolved') return { ok: false, error: 'invalid_phase' };
+
+    // Read-only pre-check across all seats BEFORE mutating undo/banker/shoe/chips.
+    let nextBanker = state.bankerSeat;
+    if (o.bankerSeat !== undefined) {
+      nextBanker = Number.isInteger(o.bankerSeat) ? o.bankerSeat : -1;
+    } else if (state.roundNo > 0 && state.rules.bankerMode !== 'fixed') {
+      nextBanker = state.nextBankerSeat;
+    }
+    if (state.rules.bankerMode === 'fixed' || state.players.length < 2) nextBanker = -1;
+    else if (!Number.isInteger(nextBanker) || nextBanker < 0 || nextBanker >= state.players.length) nextBanker = state.players.length - 1;
+
+    for (let i = 0; i < state.players.length; i++) {
+      if (i === nextBanker) continue;
+      const p = state.players[i];
+      if (p.chips < state.rules.minBet && p.isHuman && !o.autoRebuy) {
+        return { ok: false, error: 'insufficient_chips', seat: i };
+      }
+    }
+
     if (!o.skipUndo && state.roundNo > 0) pushUndo(state, false);
 
-    // Apply banker rotation from previous round (unless explicit override)
-    if (o.bankerSeat !== undefined) {
-      state.bankerSeat = o.bankerSeat;
-    } else if (state.roundNo > 0 && state.rules.bankerMode !== 'fixed') {
-      state.bankerSeat = state.nextBankerSeat;
-    }
-    if (state.rules.bankerMode === 'fixed') state.bankerSeat = -1;
-    else if (state.bankerSeat < 0 || state.bankerSeat >= state.players.length) state.bankerSeat = state.players.length - 1;
-
+    state.bankerSeat = nextBanker;
     if (!o.keepShoe) maybeReshuffleBeforeRound(state, o.rng);
 
     state.roundNo++;
@@ -693,22 +766,21 @@
         continue;
       }
       if (p.chips < state.rules.minBet) {
-        if (!p.isHuman || o.autoRebuy) {
-          p.chips = state.rules.startChips;
-          p.roundStartChips = state.rules.startChips;
-          state.log.push({ kind: 'rebuy', seat: i, amount: state.rules.startChips });
-        } else {
-          return { ok: false, error: 'insufficient_chips', seat: i };
-        }
+        const delta = roundChips(state.rules.startChips - p.chips);
+        p.chips = state.rules.startChips;
+        p.roundStartChips = state.rules.startChips;
+        state.rebuyTotal = roundChips((state.rebuyTotal || 0) + delta);
+        pushLog(state, { kind: 'rebuy', roundNo: state.roundNo, seat: i, amount: state.rules.startChips });
       }
-      const chosen = o.bets && o.bets[i] !== undefined ? o.bets[i] : p.pendingBet;
+      const rawChosen = o.bets && o.bets[i] !== undefined ? o.bets[i] : p.pendingBet;
+      const chosen = isFiniteNum(rawChosen) ? Number(rawChosen) : (isFiniteNum(p.pendingBet) ? Number(p.pendingBet) : state.rules.defaultBet);
       const bet = roundChips(Math.max(state.rules.minBet, Math.min(state.rules.maxBet, Math.min(p.chips, chosen))));
       p.pendingBet = bet;
       p.bet = bet;
       p.chips = roundChips(p.chips - bet);
     }
     state.roundBets = state.players.map(p => p.bet);
-    state.log.push({ kind: 'round_start', roundNo: state.roundNo, bankerSeat: state.bankerSeat, bets: state.roundBets.slice() });
+    pushLog(state, { kind: 'round_start', roundNo: state.roundNo, bankerSeat: state.bankerSeat, bets: state.roundBets.slice() });
 
     // Classic Taiwan Ten and a Half initial deal: 1 FACE-DOWN hole card each (players then banker)
     const order = getActivePlayersOrder(state);
@@ -719,9 +791,10 @@
     state.dealer.cards.push(bankerHole);
     if (state.bankerSeat >= 0) state.players[state.bankerSeat].cards.push(bankerHole);
 
-    // Optional instant dealer peek if dealerNaturalInstant (only meaningful if dealer was given 2 cards via puzzle/hook)
     state.phase = 'playing';
     state.activeSeat = order[0] !== undefined ? order[0] : -1;
+    state.seq = (state.seq || 0) + 1;
+    recordReqId(state, o.reqId);
     advanceToNextPlayableSeat(state);
     return { ok: true, phase: state.phase };
   }
@@ -855,13 +928,21 @@
       bp.outcome = 'banker';
       bp.mult = 0;
       bp.roundNet = bankerActualNet;
-      bp.chips = roundChips(Math.max(0, bp.chips + bankerActualNet));
+      const nextBankerChips = roundChips(bp.chips + bankerActualNet);
+      if (nextBankerChips < 0) {
+        state.bankerShortfall = roundChips((state.bankerShortfall || 0) + (-nextBankerChips));
+        bp.chips = 0;
+      } else {
+        bp.chips = nextBankerChips;
+      }
       bp.stats.hands++;
       if (bankerActualNet > 0) bp.stats.wins++;
       else if (bankerActualNet < 0) bp.stats.losses++;
       else bp.stats.pushes++;
       if (dEval.tier >= 2 && bankerActualNet > 0) bp.stats.specials++;
       bp.stats.netTotal = normZero(roundChips(bp.stats.netTotal + bankerActualNet));
+    } else {
+      state.dealerCumulativeNet = normZero(roundChips((state.dealerCumulativeNet || 0) + bankerActualNet));
     }
 
     // Decide next banker seat for rotate / winner_takes
@@ -875,8 +956,9 @@
 
     state.phase = 'resolved';
     state.activeSeat = -1;
-    state.log.push({
+    pushLog(state, {
       kind: 'settle',
+      roundNo: state.roundNo,
       dealerHalf: dEval.halfPoints,
       dealerKind: dEval.kind,
       dealerBust: dEval.isBust,
@@ -908,6 +990,26 @@
 
   function applyAction(state, action, opts) {
     const o = opts || {};
+    // Guard idempotency / packet order / controller epoch BEFORE phase checks.
+    if (typeof o.reqId === 'string' && o.reqId && Array.isArray(state.seenReqIds) && state.seenReqIds.includes(o.reqId)) {
+      return { ok: true, duplicate: true, phase: state.phase };
+    }
+    if (isFiniteNum(o.seq) && Number(o.seq) < (state.seq || 0)) {
+      return { ok: false, stale: true, error: 'stale_seq', phase: state.phase };
+    }
+    if (isFiniteNum(o.controllerEpoch) && Number(o.controllerEpoch) < (state.controllerEpoch || 0)) {
+      return { ok: false, stale: true, error: 'stale_epoch', phase: state.phase };
+    }
+    if (isFiniteNum(o.expectedRoundNo) && Number(o.expectedRoundNo) !== state.roundNo) {
+      return { ok: false, stale: true, error: 'stale_round', phase: state.phase };
+    }
+    if (typeof o.expectedPhase === 'string' && o.expectedPhase !== state.phase) {
+      return { ok: false, stale: true, error: 'stale_phase', phase: state.phase };
+    }
+    if (Number.isInteger(o.expectedSeat) && o.expectedSeat !== state.activeSeat) {
+      return { ok: false, stale: true, error: 'stale_seat', phase: state.phase };
+    }
+
     const legal = getLegalActions(state);
     if (!legal.includes(action)) return { ok: false, error: 'illegal_action', action, legal };
 
@@ -921,14 +1023,16 @@
         p.cards.push(c);
         const ev = evalHand(p.cards, state.rules);
         state.roundActions.push({ seat: s, action: 'H' });
-        state.log.push({ kind: 'action', seat: s, action: 'hit', card: c, halfPoints: ev.halfPoints, cardCount: ev.count });
+        pushLog(state, { kind: 'action', roundNo: state.roundNo, seat: s, action: 'hit', card: c, halfPoints: ev.halfPoints, cardCount: ev.count });
         if (ev.isBust || ev.count >= 5 || ev.halfPoints >= TARGET_HALF) p.done = true;
       } else if (action === 'stand') {
         p.done = true;
         const ev = evalHand(p.cards, state.rules);
         state.roundActions.push({ seat: s, action: 'S' });
-        state.log.push({ kind: 'action', seat: s, action: 'stand', halfPoints: ev.halfPoints, cardCount: ev.count });
+        pushLog(state, { kind: 'action', roundNo: state.roundNo, seat: s, action: 'stand', halfPoints: ev.halfPoints, cardCount: ev.count });
       }
+      state.seq = (state.seq || 0) + 1;
+      recordReqId(state, o.reqId);
       advanceToNextPlayableSeat(state);
       return { ok: true, phase: state.phase };
     }
@@ -941,20 +1045,47 @@
         if (state.bankerSeat >= 0) state.players[state.bankerSeat].cards.push(c);
         const dEv = evalHand(state.dealer.cards, state.rules);
         state.roundActions.push({ seat: seatMark, action: 'BH' });
-        state.log.push({ kind: 'banker_hit', card: c, halfPoints: dEv.halfPoints, cardCount: dEv.count });
+        pushLog(state, { kind: 'banker_hit', roundNo: state.roundNo, card: c, halfPoints: dEv.halfPoints, cardCount: dEv.count });
         if (dEv.isBust || dEv.count >= 5 || dEv.halfPoints >= TARGET_HALF) {
           settleRound(state);
         }
       } else if (action === 'stand') {
         const dEv = evalHand(state.dealer.cards, state.rules);
         state.roundActions.push({ seat: seatMark, action: 'BS' });
-        state.log.push({ kind: 'banker_stand', halfPoints: dEv.halfPoints, cardCount: dEv.count });
+        pushLog(state, { kind: 'banker_stand', roundNo: state.roundNo, halfPoints: dEv.halfPoints, cardCount: dEv.count });
         settleRound(state);
       }
+      state.seq = (state.seq || 0) + 1;
+      recordReqId(state, o.reqId);
       return { ok: true, phase: state.phase };
     }
 
     return { ok: false, error: 'unsupported_phase' };
+  }
+
+  function sanitizeLogForPlayer(state, viewerSeat) {
+    const raw = Array.isArray(state.log) ? state.log.slice(-80) : [];
+    const isResolved = state.phase === 'resolved';
+    return raw.map(entry => {
+      const out = cloneLogEntry(entry);
+      if (out.kind === 'action' && !isResolved) {
+        const sameOrUnknownRound = out.roundNo === undefined || out.roundNo === state.roundNo;
+        if (sameOrUnknownRound && out.seat !== viewerSeat) {
+          out.halfPoints = null;
+        }
+      }
+      return out;
+    });
+  }
+
+  function sanitizeStateForPlayer(state, viewerSeat, opts) {
+    const safeViewer = Number.isInteger(viewerSeat) ? viewerSeat : null;
+    const vs = getVisibleState(state, safeViewer, opts);
+    return Object.assign({}, vs, {
+      seq: state.seq || 0,
+      controllerEpoch: state.controllerEpoch || 0,
+      log: sanitizeLogForPlayer(state, safeViewer)
+    });
   }
 
   // Strictly zero-peek view for AI, Eval, Spectators, and Pass & Play privacy
@@ -977,7 +1108,7 @@
     // Collect viewer's known cards for exact card tracking / DP (public seenCards + viewer's own unrevealed hole card!)
     const knownForStats = state.seenCards.slice();
     if (!isResolved) {
-      if (viewerSeat !== null && viewerSeat !== undefined && viewerSeat >= 0 && state.players[viewerSeat]) {
+      if (Number.isInteger(viewerSeat) && viewerSeat >= 0 && state.players[viewerSeat]) {
         const vp = state.players[viewerSeat];
         if (vp.cards.length > 0 && !(viewerSeat === state.bankerSeat && !state.dealer.holeHidden)) {
           knownForStats.push(vp.cards[0]);
@@ -1082,7 +1213,10 @@
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i];
       if (line.startsWith('RULES:')) rules = decodeRulesCode(line.slice(6).trim());
-      else if (line.startsWith('BANKER_SEAT:')) bankerSeat = Number(line.slice(12).trim());
+      else if (line.startsWith('BANKER_SEAT:')) {
+        const rawSeat = Number(line.slice(12).trim());
+        bankerSeat = Number.isInteger(rawSeat) ? rawSeat : -1;
+      }
       else if (line.startsWith('INITIAL_SCORES:')) {
         const raw = line.slice(15).trim();
         if (raw) initialScores = raw.split(',').map(Number).filter(n => Number.isFinite(n));
@@ -1318,7 +1452,10 @@
     dealRound,
     getLegalActions,
     applyAction,
+    bumpControllerEpoch,
     getVisibleState,
+    sanitizeStateForPlayer,
+    sanitizeLogForPlayer,
     exportRecord,
     importRecord,
     buildPuzzleDeck,
