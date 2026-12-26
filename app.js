@@ -222,11 +222,15 @@
 
   function seatDisplayName(seat) {
     if (!seat) return '';
+    const n = seat.index + 1;
     if (appState.mode === 'solo' || appState.mode === 'puzzle') {
-      if (seat.index === 0 && seat.isHuman) return t('seatYou');
-      return t('seatAi') + ' ' + (seat.index + 1) + ' (Lv.' + seat.aiLevel + ')';
+      if (seat.index === 0 && seat.isHuman) return t('seatPosYou', { n });
+      return t('seatPosAi', { n });
     }
-    return seat.isHuman ? (t('seatPlayer') + ' ' + (seat.index + 1)) : (t('seatAi') + ' ' + (seat.index + 1));
+    if (appState.mode === 'p2p' && seat.index === appState.mySeat) {
+      return t('seatPosYou', { n });
+    }
+    return seat.isHuman ? t('seatPosPlayer', { n }) : t('seatPosAi', { n });
   }
 
   function fmtNet(v) {
@@ -586,7 +590,7 @@
     if (!curtain) return false;
     const chk = needsPassCurtain();
     if (chk.need) {
-      const name = t('seatPlayer') + ' ' + (chk.seat + 1);
+      const name = t('seatPosPlayer', { n: chk.seat + 1 });
       el('curtainTitle').textContent = t('curtainTitle', { name });
       el('curtainDesc').textContent = t('curtainDesc', { name });
       appState.curtainSeat = chk.seat;
@@ -1054,6 +1058,8 @@
 
     tag.textContent = appState.evalOn ? t('evalOn') : t('evalOff');
     tag.classList.toggle('on', appState.evalOn);
+    tag.setAttribute('aria-pressed', appState.evalOn ? 'true' : 'false');
+    tag.title = t('evalBtn');
 
     if (!appState.evalOn || curtainActive) {
       if (curtainActive) {
@@ -1838,14 +1844,17 @@
       el('undoReqDialog').close();
       showToast(t('toastUndoDenied'));
     });
-    el('evalToggleBtn').addEventListener('click', () => {
+    const toggleEval = () => {
       appState.evalOn = !appState.evalOn;
       if (appState.evalOn) {
         if (window.innerWidth <= 959) setTab('eval');
         else setSideTab('eval');
       }
       renderAll();
-    });
+    };
+    el('evalToggleBtn').addEventListener('click', toggleEval);
+    const evalTagBtn = el('evalStatusTag');
+    if (evalTagBtn) evalTagBtn.addEventListener('click', toggleEval);
     el('newRoundBtn').addEventListener('click', () => {
       if (appState.mode === 'spectate' || (appState.mode === 'p2p' && !appState.isHost)) return;
       if (appState.game && appState.game.phase !== 'resolved' && appState.mode !== 'puzzle') {
@@ -1862,6 +1871,13 @@
 
     // Result overlay
     el('resultNextBtn').addEventListener('click', dealNextRound);
+    const dismissBtn = el('resultDismissBtn');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        if (appState.game) appState.resultDismissedRound = appState.game.roundNo;
+        el('roundResult').hidden = true;
+      });
+    }
     el('resultReplayBtn').addEventListener('click', () => {
       if (appState.game) appState.resultDismissedRound = appState.game.roundNo;
       el('roundResult').hidden = true;

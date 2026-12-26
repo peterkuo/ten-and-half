@@ -129,3 +129,12 @@ node tools/publish-app.mjs ten-and-half --sync --queue
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\ten-and-half` → `0 error(s), 0 warn(s)`
   - `node tools/test-differential.mjs`（3,000 hands）、`node tools/test-properties.mjs`、`node tools/test-crypto-p2p.mjs`、`node tools/test-mutation.mjs`（12/12 KILLED）、`node tools/test-e2e-edge.mjs`（`errors=0`）全數 PASS
 - `[KNOWN_BUGS_CANDIDATE]` [P2P 陣列位移搶位與行動紀錄衍生點數側漏] 使用 `p2pPeers.indexOf(pid)+1` 配 `splice` 會在前位離線時靜默位移存活客端座位並混亂控權，且行動 `log` 記下含暗牌的總點數（`halfPoints`/`score`）或未設上限隨 `history` 重複拷貝會洩漏暗牌並引發 $O(R^2)$ 記憶體暴漲 -> 座位必以獨立 `Map<peerId, seatIdx>` 固定映射且客滿拒入，出口與本機同機紀錄遮罩非本人當局衍生總點數並對 `log` 設上限。
+
+## UI/Layout 規範對齊紀錄（2026-12-27）
+- **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：以 CSS Grid（`minmax(0, 1fr) minmax(308px, 344px)`）＋ `.workspace { display: contents }` ＋ `.pane-table { display: contents }` 將 `.topbar` 與 `.side-toolbar` 收進右側欄上方（零重複 DOM id），左側 `#tableFelt` 縱跨 `grid-row: 1 / 4` 滿屏展開；桌機牌面改採 `clamp()` 自適應放大（莊家 `72–120px`、主手牌 `76–128px`、3～4 席緊湊 `54–82px`）。
+- **明確標示座位編號與自身位置（18 語系同步）**：`locales.js` 補齊 `seatPosYou` / `seatPosPlayer` / `seatPosAi`（如 `1 號位（你）` / `Seat 1 (You)`），於牌桌座位、計分板、莊家欄、對局紀錄與結算明細全面一致標示（`solo`/`puzzle`/`p2p`/`local` 皆對齊）。
+- **疊牌與空槽零遮擋**：本作為 Flex 橫排展示牌面（非疊牌／接龍可點槽位），無空槽遮擋問題（N/A）。
+- **消滅偽按鈕與結算彈窗 × 關閉鍵**：將評估面板右上角 `#evalStatusTag` 由 `<span>` 改實作為可點擊切換的 `<button>`（共用 `toggleEval()`，`aria-pressed` 與狀態文字即時同步）；於 `#roundResult .result-card` 新增低調 × 關閉鍵 `#resultDismissBtn`（支援 RTL 左側定位，關閉後保留當前牌桌檢視殘牌）。
+- **手機與 Toast 細節修繕**：手機 `<= 959px` `.topbar` 改雙行自動換行避免標題截成「十...」；`.app-toast` 補齊 `inset: auto auto 64px 50%` 避免被 UA `[popover]` 樣式拉至頂部遮擋資訊列。
+- **順帶發現（未跨檔修改 AI）**：實機截圖時注意到評估說明欄顯示 `evReasonFiveCourt` / `evReasonHit` 鍵名（應與 `locales.js` 的 `evalReason*` 前綴不一致），留待下輪 AI 文案修繕處理。
+- **驗收結果**：`node tools/offline.mjs`、`node --test tools/verify.mjs`（16/16 PASS）、`stability-lint.mjs ten-and-half`（0 error(s), 0 warn(s)）、`node tools/test-e2e-edge.mjs`（含桌機頂部對齊、牌面放大、4 席座位標籤、`#evalStatusTag` 實機切換、`#resultDismissBtn` 關閉與手機 0px 溢出斷言，全 PASS、`errors=0`）。

@@ -128,9 +128,17 @@ try {
     overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
     hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
     mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
+    feltTop: Math.round(document.getElementById('tableFelt').getBoundingClientRect().top),
+    topbarTop: Math.round(document.querySelector('.topbar').getBoundingClientRect().top),
+    feltLeft: Math.round(document.getElementById('tableFelt').getBoundingClientRect().left),
+    topbarLeft: Math.round(document.querySelector('.topbar').getBoundingClientRect().left),
+    dealerCardW: Math.round(document.querySelector('#dealerCards svg.pcard-svg')?.getBoundingClientRect().width || 0),
+    seatCardW: Math.round(document.querySelector('#seatsArc svg.pcard-svg')?.getBoundingClientRect().width || 0),
+    heroSeatLabel: document.querySelector('#seatsArc .seat-name')?.textContent || '',
     dealerSvgs: document.querySelectorAll('#dealerCards svg.pcard-svg').length,
     seatSvgs: document.querySelectorAll('#seatsArc svg.pcard-svg').length,
     matrixCells: document.querySelectorAll('#cardMatrixWrap .cm-cell').length,
+    evalTagTag: document.getElementById('evalStatusTag')?.tagName,
     undoText: document.getElementById('undoBtn')?.textContent,
     fwdText: document.getElementById('redoBtn')?.textContent,
     moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
@@ -141,6 +149,11 @@ try {
   assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
   assert.equal(dInfo.hasSide, true);
   assert.equal(dInfo.mobileTabsHidden, true);
+  assert.ok(Math.abs(dInfo.feltTop - dInfo.topbarTop) <= 4, `Desktop left table top (${dInfo.feltTop}) must align with right topbar (${dInfo.topbarTop})`);
+  assert.ok(dInfo.topbarLeft > dInfo.feltLeft + 600, `Topbar must sit inside right sidebar (feltLeft=${dInfo.feltLeft}, topbarLeft=${dInfo.topbarLeft})`);
+  assert.ok(dInfo.dealerCardW >= 80 && dInfo.seatCardW >= 85, `Desktop cards should scale up (dealer=${dInfo.dealerCardW}, seat=${dInfo.seatCardW})`);
+  assert.match(dInfo.heroSeatLabel, /1 號位（你）/, 'Hero seat must explicitly label seat position + (你)');
+  assert.equal(dInfo.evalTagTag, 'BUTTON', 'Eval status pill must be a real clickable <button>');
   assert.equal(dInfo.dealerSvgs, 1, 'Banker starts with 1 hidden hole card');
   assert.equal(dInfo.seatSvgs, 1, 'Hero starts with 1 hole card');
   assert.equal(dInfo.matrixCells, 52, '4x13 matrix must show 52 cells');
@@ -150,7 +163,7 @@ try {
   assert.equal(dInfo.moreAppsHref, 'https://peterkuo.github.io/webApps/');
   assert.match(dInfo.feedbackHref, /^https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=ten-and-half&v=v\d{3,}&lang=zh-TW$/);
 
-  // Load puzzle p1-four-court, toggle ◎ Eval, confirm EV table shows Hit > Stand!
+  // Load puzzle p1-four-court, toggle ◎ Eval, confirm EV table shows Hit > Stand, and verify #evalStatusTag real toggle!
   await desk.client.eval(`window.TenHalfApp.loadPuzzle('p1-four-court')`);
   await wait(200);
   await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
@@ -158,6 +171,14 @@ try {
   const evalTxt = await desk.client.eval(`document.getElementById('evalBody').textContent`);
   assert.match(evalTxt, /1\.9439/, 'Eval must display exact EV for p1-four-court');
   assert.match(evalTxt, /爆牌/, 'Eval must display bust probability');
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false', '#evalStatusTag must toggle eval OFF');
+  assert.match(await desk.client.eval(`document.getElementById('evalStatusTag').textContent`), /關閉/);
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true', '#evalStatusTag must toggle eval ON');
 
   // Share dialog QR <svg> check
   await desk.client.eval(`document.getElementById('shareBtn').click()`);
@@ -171,9 +192,14 @@ try {
   assert.equal(qrCheck.ok, true, 'QR <svg> must render visibly');
   await desk.client.eval(`document.getElementById('shareDialog').close()`);
 
-  // Stand -> AI banker settles -> Undo -> Forward symmetry
+  // Stand -> AI banker settles -> × dismiss button closes overlay -> Undo -> Forward symmetry
   await desk.client.eval(`document.getElementById('standBtn').click()`);
   await wait(1200);
+  assert.equal(await desk.client.eval(`window.TenHalfApp.getState().phase`), 'resolved');
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), false, 'Settlement overlay must be visible');
+  await desk.client.eval(`document.getElementById('resultDismissBtn').click()`);
+  await wait(100);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, 'Settlement × button must dismiss overlay');
   assert.equal(await desk.client.eval(`window.TenHalfApp.getState().phase`), 'resolved');
   await desk.client.eval(`document.getElementById('undoBtn').click()`);
   await wait(150);
@@ -207,12 +233,23 @@ try {
   await wait(200);
   assert.equal(await desk.client.eval(`document.getElementById('ioDialog').open`), false);
 
-  // Mode dialog open & rotating banker switch
+  // Mode dialog open & 4-seat rotating banker switch (consistent seat position labels across table, scoreboard & log)
   await desk.client.eval(`document.getElementById('modeBtn').click()`);
   await wait(150);
-  await desk.client.eval(`document.getElementById('rBankerMode').value = 'rotate'; document.getElementById('rBankerMode').dispatchEvent(new Event('change')); document.getElementById('applyModeBtn').click()`);
+  await desk.client.eval(`document.getElementById('rPlayerCount').value = '4'; document.getElementById('rPlayerCount').dispatchEvent(new Event('change')); document.getElementById('rBankerMode').value = 'rotate'; document.getElementById('rBankerMode').dispatchEvent(new Event('change')); document.getElementById('applyModeBtn').click()`);
   await wait(250);
-  assert.ok(await desk.client.eval(`window.TenHalfApp.getState().bankerSeat >= 0`), 'Rotate mode must assign a player banker seat!');
+  const fourSeatCheck = await desk.client.eval(`({
+    bankerSeat: window.TenHalfApp.getState().bankerSeat,
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+    seatNames: [...document.querySelectorAll('#seatsArc .seat-name')].map(el => el.textContent),
+    sbNames: [...document.querySelectorAll('#scoreboardGrid .sb-name')].map(el => el.textContent),
+    logText: document.getElementById('actionLog').textContent
+  })`);
+  assert.ok(fourSeatCheck.bankerSeat >= 0, 'Rotate mode must assign a player banker seat!');
+  assert.equal(fourSeatCheck.overflow, false, '4-seat desktop must have 0px horizontal overflow!');
+  assert.deepEqual(fourSeatCheck.seatNames, ['1 號位（你）', '2 號位（電腦）', '3 號位（電腦）', '4 號位（電腦）']);
+  assert.deepEqual(fourSeatCheck.sbNames, ['1 號位（你）', '2 號位（電腦）', '3 號位（電腦）', '4 號位（電腦）']);
+  assert.match(fourSeatCheck.logText, /[1-4] 號位/);
 
   // Pass & Play anti-peek curtain check + tracker matrix masked!
   await desk.client.eval(`window.TenHalfApp.startPassPlay(2, false)`);

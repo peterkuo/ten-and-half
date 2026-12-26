@@ -170,6 +170,9 @@
     seatYou: 'You',
     seatPlayer: 'Player',
     seatAi: 'AI',
+    seatPosYou: 'Seat {n} (You)',
+    seatPosPlayer: 'Seat {n}',
+    seatPosAi: 'Seat {n} (AI)',
     bankerTag: 'Banker',
     metricHalf: 'J/Q/K (0.5)',
     metricSmall: 'A/2/3 Small',
@@ -439,6 +442,9 @@
     seatYou: '你',
     seatPlayer: '玩家',
     seatAi: '電腦',
+    seatPosYou: '{n} 號位（你）',
+    seatPosPlayer: '{n} 號位',
+    seatPosAi: '{n} 號位（電腦）',
     bankerTag: '莊家',
     metricHalf: '半點 J/Q/K',
     metricSmall: '小牌 A/2/3',
@@ -708,6 +714,9 @@
     seatYou: '你',
     seatPlayer: '玩家',
     seatAi: '电脑',
+    seatPosYou: '{n} 号位（你）',
+    seatPosPlayer: '{n} 号位',
+    seatPosAi: '{n} 号位（电脑）',
     bankerTag: '庄家',
     metricHalf: '半点 J/Q/K',
     metricSmall: '小牌 A/2/3',
@@ -771,7 +780,8 @@
     download: 'オフライン HTML を保存', downloadHelp: '外部依存なしの単体 HTML を保存します。',
     fixedVersion: 'このオフライン HTML は保存時の版で固定されます。', feedbackLink: '不具合・要望を送る ↗',
     moreApps: 'TaiOne の他のアプリを見る ↗', casualNotice: '仮想チップのみ', rebuyBtn: '無料補充',
-    outBust: 'バースト', outWin: '勝ち', outLose: '負け', outPush: '引き分け'
+    outBust: 'バースト', outWin: '勝ち', outLose: '負け', outPush: '引き分け',
+    seatPosYou: '席{n}（あなた）', seatPosPlayer: '席{n}', seatPosAi: '席{n}（AI）'
   });
   const ko = Object.assign({}, en, {
     appTitle: '텐 앤 하프 (십점반)', modeSolo: '싱글 vs AI', modeLocal: '패스 앤 플레이', modeP2P: '온라인 P2P',
@@ -781,7 +791,8 @@
     checkUpdate: '업데이트 확인 및 설치', updates: '설치된 앱은 “업데이트 확인 및 설치”를 누를 때만 업데이트됩니다.',
     download: '오프라인 HTML 저장', downloadHelp: '외부 의존성 없는 단독 HTML 파일을 저장합니다.',
     fixedVersion: '이 오프라인 HTML은 저장된 버전으로 고정됩니다.', feedbackLink: '오류·아이디어 제보 ↗',
-    moreApps: 'TaiOne의 다른 앱 보기 ↗', casualNotice: '가상 칩 전용', rebuyBtn: '무료 충전'
+    moreApps: 'TaiOne의 다른 앱 보기 ↗', casualNotice: '가상 칩 전용', rebuyBtn: '무료 충전',
+    seatPosYou: '{n}번석 (나)', seatPosPlayer: '{n}번석', seatPosAi: '{n}번석 (AI)'
   });
   const es = Object.assign({}, en, {
     appTitle: 'Diez y Medio Clásico', modeSolo: 'Solo vs IA', modeLocal: 'Pasar y jugar', modeP2P: 'P2P en línea',
@@ -791,7 +802,8 @@
     checkUpdate: 'Buscar e instalar actualizaciones', updates: 'La copia instalada solo se actualiza al pulsar “Buscar e instalar actualizaciones”.',
     download: 'Descargar HTML sin conexión', downloadHelp: 'Guarda un archivo HTML independiente sin dependencias externas.',
     fixedVersion: 'Este HTML sin conexión permanece fijado a su versión guardada.', feedbackLink: 'Reportar problema o idea ↗',
-    moreApps: 'Ver otras apps de TaiOne ↗', casualNotice: 'Solo fichas virtuales', rebuyBtn: 'Recarga gratis'
+    moreApps: 'Ver otras apps de TaiOne ↗', casualNotice: 'Solo fichas virtuales', rebuyBtn: 'Recarga gratis',
+    seatPosYou: 'Asiento {n} (Tú)', seatPosPlayer: 'Asiento {n}', seatPosAi: 'Asiento {n} (IA)'
   });
   const pt = Object.assign({}, en, {
     appTitle: 'Dez e Meio Clássico', modeSolo: 'Solo vs IA', modeLocal: 'Passar e jogar', modeP2P: 'P2P online',
@@ -801,7 +813,8 @@
     checkUpdate: 'Verificar e instalar atualizações', updates: 'A cópia instalada só atualiza ao tocar em “Verificar e instalar atualizações”.',
     download: 'Baixar HTML offline', downloadHelp: 'Salva um arquivo HTML independente sem dependências externas.',
     fixedVersion: 'Este HTML offline fica fixo na versão salva.', feedbackLink: 'Relatar problema ou ideia ↗',
-    moreApps: 'Explorar outros apps de TaiOne ↗', casualNotice: 'Apenas fichas virtuais', rebuyBtn: 'Recarga grátis'
+    moreApps: 'Explorar outros apps de TaiOne ↗', casualNotice: 'Apenas fichas virtuais', rebuyBtn: 'Recarga grátis',
+    seatPosYou: 'Lugar {n} (Você)', seatPosPlayer: 'Lugar {n}', seatPosAi: 'Lugar {n} (IA)'
   });
   const fr = Object.assign({}, en, {
     appTitle: 'Dix et Demi Classique', modeSolo: 'Solo vs IA', modeLocal: 'Passer et jouer', modeP2P: 'P2P en ligne',
@@ -811,7 +824,8 @@
     checkUpdate: 'Rechercher et installer les mises à jour', updates: 'La copie installée ne se met à jour que via « Rechercher et installer les mises à jour ».',
     download: 'Télécharger le HTML hors ligne', downloadHelp: 'Enregistre un fichier HTML autonome sans dépendance externe.',
     fixedVersion: 'Ce fichier HTML hors ligne reste figé à la version enregistrée.', feedbackLink: 'Signaler un souci ou une idée ↗',
-    moreApps: 'Découvrir les autres apps de TaiOne ↗', casualNotice: 'Jetons virtuels uniquement', rebuyBtn: 'Recharge gratuite'
+    moreApps: 'Découvrir les autres apps de TaiOne ↗', casualNotice: 'Jetons virtuels uniquement', rebuyBtn: 'Recharge gratuite',
+    seatPosYou: 'Siège {n} (Vous)', seatPosPlayer: 'Siège {n}', seatPosAi: 'Siège {n} (IA)'
   });
   const de = Object.assign({}, en, {
     appTitle: 'Zehneinhalb Klassik', modeSolo: 'Solo gegen KI', modeLocal: 'Weitergeben', modeP2P: 'Online-P2P',
@@ -821,7 +835,8 @@
     checkUpdate: 'Updates suchen und installieren', updates: 'Die installierte Kopie wird nur über „Updates suchen und installieren“ aktualisiert.',
     download: 'Offline-HTML herunterladen', downloadHelp: 'Speichert eine eigenständige HTML-Datei ohne externe Abhängigkeiten.',
     fixedVersion: 'Diese Offline-HTML bleibt auf ihrer gespeicherten Version fixiert.', feedbackLink: 'Problem oder Idee melden ↗',
-    moreApps: 'Weitere Apps von TaiOne entdecken ↗', casualNotice: 'Nur Spielchips', rebuyBtn: 'Gratis auffüllen'
+    moreApps: 'Weitere Apps von TaiOne entdecken ↗', casualNotice: 'Nur Spielchips', rebuyBtn: 'Gratis auffüllen',
+    seatPosYou: 'Platz {n} (Du)', seatPosPlayer: 'Platz {n}', seatPosAi: 'Platz {n} (KI)'
   });
   const it = Object.assign({}, en, {
     appTitle: 'Dieci e Mezzo Classico', modeSolo: 'Solo vs IA', modeLocal: 'Passa e gioca', modeP2P: 'P2P online',
@@ -831,7 +846,8 @@
     checkUpdate: 'Controlla e installa aggiornamenti', updates: 'La copia installata si aggiorna solo premendo “Controlla e installa aggiornamenti”.',
     download: 'Scarica HTML offline', downloadHelp: 'Salva un file HTML autonomo senza dipendenze esterne.',
     fixedVersion: 'Questo HTML offline resta fissato alla versione salvata.', feedbackLink: 'Segnala problema o idea ↗',
-    moreApps: 'Scopri altre app di TaiOne ↗', casualNotice: 'Solo fiches virtuali', rebuyBtn: 'Ricarica gratis'
+    moreApps: 'Scopri altre app di TaiOne ↗', casualNotice: 'Solo fiches virtuali', rebuyBtn: 'Ricarica gratis',
+    seatPosYou: 'Posto {n} (Tu)', seatPosPlayer: 'Posto {n}', seatPosAi: 'Posto {n} (IA)'
   });
   const ru = Object.assign({}, en, {
     appTitle: 'Десять с половиной', modeSolo: 'Соло против ИИ', modeLocal: 'На одном устройстве', modeP2P: 'Онлайн P2P',
@@ -841,7 +857,8 @@
     checkUpdate: 'Проверить и установить обновления', updates: 'Установленная копия обновляется только кнопкой «Проверить и установить обновления».',
     download: 'Скачать офлайн HTML', downloadHelp: 'Сохраняет автономный HTML-файл без внешних зависимостей.',
     fixedVersion: 'Этот офлайн HTML закреплён на сохранённой версии.', feedbackLink: 'Сообщить об ошибке или идее ↗',
-    moreApps: 'Другие приложения TaiOne ↗', casualNotice: 'Только виртуальные фишки', rebuyBtn: 'Пополнить бесплатно'
+    moreApps: 'Другие приложения TaiOne ↗', casualNotice: 'Только виртуальные фишки', rebuyBtn: 'Пополнить бесплатно',
+    seatPosYou: 'Место {n} (Вы)', seatPosPlayer: 'Место {n}', seatPosAi: 'Место {n} (ИИ)'
   });
   const tr = Object.assign({}, en, {
     appTitle: 'On Buçuk Klasik', modeSolo: 'Yapay Zekâya Karşı', modeLocal: 'Aynı Cihazda', modeP2P: 'Çevrimiçi P2P',
@@ -851,7 +868,8 @@
     checkUpdate: 'Güncellemeleri kontrol et ve yükle', updates: 'Yüklü kopya yalnızca “Güncellemeleri kontrol et ve yükle” ile güncellenir.',
     download: 'Çevrimdışı HTML indir', downloadHelp: 'Dış bağımlılığı olmayan bağımsız HTML dosyası kaydeder.',
     fixedVersion: 'Bu çevrimdışı HTML kaydedilen sürümde sabit kalır.', feedbackLink: 'Sorun veya fikir bildir ↗',
-    moreApps: 'TaiOne’un diğer uygulamaları ↗', casualNotice: 'Yalnızca sanal çipler', rebuyBtn: 'Ücretsiz doldur'
+    moreApps: 'TaiOne’un diğer uygulamaları ↗', casualNotice: 'Yalnızca sanal çipler', rebuyBtn: 'Ücretsiz doldur',
+    seatPosYou: 'Koltuk {n} (Sen)', seatPosPlayer: 'Koltuk {n}', seatPosAi: 'Koltuk {n} (YZ)'
   });
   const ar = Object.assign({}, en, {
     appTitle: 'عشرة ونصف الكلاسيكية', modeSolo: 'فردي ضد الذكاء', modeLocal: 'تناوب محلي', modeP2P: 'لعب P2P مباشر',
@@ -861,7 +879,8 @@
     checkUpdate: 'التحقق من التحديثات وتثبيتها', updates: 'يتم تحديث النسخة المثبتة فقط عند الضغط على “التحقق من التحديثات وتثبيتها”.',
     download: 'تنزيل HTML دون اتصال', downloadHelp: 'يحفظ ملف HTML مستقلاً دون اعتماد خارجي.',
     fixedVersion: 'ملف HTML هذا ثابت على نسخته المحفوظة ولا يتحدث تلقائياً.', feedbackLink: 'الإبلاغ عن مشكلة أو فكرة ↗',
-    moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗', casualNotice: 'فيشات افتراضية فقط', rebuyBtn: 'إعادة شحن مجانية'
+    moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗', casualNotice: 'فيشات افتراضية فقط', rebuyBtn: 'إعادة شحن مجانية',
+    seatPosYou: 'مقعد {n} (أنت)', seatPosPlayer: 'مقعد {n}', seatPosAi: 'مقعد {n} (ذكاء)'
   });
   const hi = Object.assign({}, en, {
     appTitle: 'दस और आधा (टेन एंड हाफ)', modeSolo: 'सोलो बनाम AI', modeLocal: 'पास और खेलें', modeP2P: 'ऑनलाइन P2P',
@@ -871,7 +890,8 @@
     checkUpdate: 'अपडेट जाँचें और इंस्टॉल करें', updates: 'इंस्टॉल की गई प्रति केवल “अपडेट जाँचें और इंस्टॉल करें” दबाने पर अपडेट होती है।',
     download: 'ऑफ़लाइन HTML डाउनलोड करें', downloadHelp: 'बिना बाहरी निर्भरता वाली स्वतंत्र HTML फ़ाइल सहेजता है।',
     fixedVersion: 'यह ऑफ़लाइन HTML अपने सहेजे गए संस्करण पर स्थिर रहता है।', feedbackLink: 'समस्या या सुझाव भेजें ↗',
-    moreApps: 'TaiOne के अन्य ऐप देखें ↗', casualNotice: 'केवल वर्चुअल चिप्स', rebuyBtn: 'मुफ़्त रीबाय'
+    moreApps: 'TaiOne के अन्य ऐप देखें ↗', casualNotice: 'केवल वर्चुअल चिप्स', rebuyBtn: 'मुफ़्त रीबाय',
+    seatPosYou: 'सीट {n} (आप)', seatPosPlayer: 'सीट {n}', seatPosAi: 'सीट {n} (AI)'
   });
   const bn = Object.assign({}, en, {
     appTitle: 'দশ ও অর্ধেক (টেন অ্যান্ড হাফ)', modeSolo: 'একক বনাম AI', modeLocal: 'পাস ও প্লে', modeP2P: 'অনলাইন P2P',
@@ -881,7 +901,8 @@
     checkUpdate: 'আপডেট যাচাই ও ইনস্টল করুন', updates: 'ইনস্টল কপিটি কেবল “আপডেট যাচাই ও ইনস্টল করুন” চাপলে আপডেট হয়।',
     download: 'অফলাইন HTML ডাউনলোড করুন', downloadHelp: 'বাহ্যিক নির্ভরতা ছাড়া স্বয়ংসম্পূর্ণ HTML ফাইল সংরক্ষণ করে।',
     fixedVersion: 'এই অফলাইন HTML সংরক্ষিত সংস্করণেই স্থির থাকে।', feedbackLink: 'সমস্যা বা পরামর্শ জানান ↗',
-    moreApps: 'TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗', casualNotice: 'শুধু ভার্চুয়াল চিপ', rebuyBtn: 'ফ্রি রিবাই'
+    moreApps: 'TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗', casualNotice: 'শুধু ভার্চুয়াল চিপ', rebuyBtn: 'ফ্রি রিবাই',
+    seatPosYou: 'আসন {n} (আপনি)', seatPosPlayer: 'আসন {n}', seatPosAi: 'আসন {n} (AI)'
   });
   const id = Object.assign({}, en, {
     appTitle: 'Sepuluh Setengah Klasik', modeSolo: 'Solo vs AI', modeLocal: 'Bergantian Lokal', modeP2P: 'P2P Daring',
@@ -891,7 +912,8 @@
     checkUpdate: 'Periksa & pasang pembaruan', updates: 'Salinan terpasang hanya diperbarui saat mengetuk “Periksa & pasang pembaruan”.',
     download: 'Unduh HTML luring', downloadHelp: 'Menyimpan berkas HTML mandiri tanpa ketergantungan luar.',
     fixedVersion: 'HTML luring ini tetap pada versi saat disimpan.', feedbackLink: 'Laporkan masalah / ide ↗',
-    moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗', casualNotice: 'Chip virtual saja', rebuyBtn: 'Isi ulang gratis'
+    moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗', casualNotice: 'Chip virtual saja', rebuyBtn: 'Isi ulang gratis',
+    seatPosYou: 'Kursi {n} (Anda)', seatPosPlayer: 'Kursi {n}', seatPosAi: 'Kursi {n} (AI)'
   });
   const vi = Object.assign({}, en, {
     appTitle: 'Mười Điểm Rưỡi', modeSolo: 'Đơn đấu AI', modeLocal: 'Chuyền máy chơi', modeP2P: 'P2P trực tuyến',
@@ -901,7 +923,8 @@
     checkUpdate: 'Kiểm tra và cài cập nhật', updates: 'Bản đã cài chỉ cập nhật khi bạn nhấn “Kiểm tra và cài cập nhật”.',
     download: 'Tải HTML ngoại tuyến', downloadHelp: 'Lưu tệp HTML độc lập không phụ thuộc bên ngoài.',
     fixedVersion: 'Tệp HTML ngoại tuyến này giữ cố định phiên bản đã lưu.', feedbackLink: 'Báo lỗi / góp ý ↗',
-    moreApps: 'Khám phá ứng dụng khác của TaiOne ↗', casualNotice: 'Chỉ dùng chip ảo', rebuyBtn: 'Nạp miễn phí'
+    moreApps: 'Khám phá ứng dụng khác của TaiOne ↗', casualNotice: 'Chỉ dùng chip ảo', rebuyBtn: 'Nạp miễn phí',
+    seatPosYou: 'Ghế {n} (Bạn)', seatPosPlayer: 'Ghế {n}', seatPosAi: 'Ghế {n} (AI)'
   });
   const th = Object.assign({}, en, {
     appTitle: 'สิบแต้มครึ่ง (เทนแอนด์ฮาล์ฟ)', modeSolo: 'เล่นเดี่ยวกับ AI', modeLocal: 'ผลัดกันเล่น', modeP2P: 'P2P ออนไลน์',
@@ -911,7 +934,8 @@
     checkUpdate: 'ตรวจสอบและติดตั้งอัปเดต', updates: 'แอปที่ติดตั้งจะอัปเดตเฉพาะเมื่อกด “ตรวจสอบและติดตั้งอัปเดต”',
     download: 'ดาวน์โหลด HTML ออฟไลน์', downloadHelp: 'บันทึกไฟล์ HTML เดี่ยวโดยไม่พึ่งพาภายนอก',
     fixedVersion: 'ไฟล์ HTML ออฟไลน์นี้คงอยู่ที่เวอร์ชันที่บันทึกไว้', feedbackLink: 'แจ้งปัญหา / เสนอไอเดีย ↗',
-    moreApps: 'ดูแอปอื่นของ TaiOne ↗', casualNotice: 'ชิปเสมือนเท่านั้น', rebuyBtn: 'เติมฟรี'
+    moreApps: 'ดูแอปอื่นของ TaiOne ↗', casualNotice: 'ชิปเสมือนเท่านั้น', rebuyBtn: 'เติมฟรี',
+    seatPosYou: 'ที่นั่ง {n} (คุณ)', seatPosPlayer: 'ที่นั่ง {n}', seatPosAi: 'ที่นั่ง {n} (AI)'
   });
 
   const messages = {

@@ -443,8 +443,16 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 }
 
 /* Eval Panel */
-.status-pill { font-size: 0.70rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
-.status-pill.on { background: #e1f2e7; color: #1f6b43; }
+.status-pill {
+  font-size: 0.72rem; font-weight: 700; padding: 3px 10px; min-height: 28px;
+  border-radius: 999px; background: var(--surface-2); color: var(--muted);
+  border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.status-pill:hover { border-color: var(--accent); color: var(--ink); }
+.status-pill.on { background: #e1f2e7; color: #1f6b43; border-color: #9bd0b0; }
+.status-pill.on:hover { filter: brightness(0.96); }
 .eval-body { overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.80rem; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-rec-box { border-radius: 9px; padding: 8px 10px; border: 1.5px solid var(--accent); background: #eff6f2; color: var(--ink); }
@@ -469,11 +477,23 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
   display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 20; backdrop-filter: blur(2px);
 }
 .result-card {
+  position: relative;
   width: min(440px, 100%); max-height: 92%; overflow-y: auto;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line);
   border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; text-align: center;
 }
-.result-title { margin: 0; font-size: 1.12rem; }
+.result-close-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 1.05rem;
+}
+html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
+.result-title { margin: 0; font-size: 1.12rem; padding: 0 28px; }
 .result-sub { margin: 0; color: var(--muted); font-size: 0.84rem; }
 .result-crypto { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #e1f2e7; color: #1f6b43; align-self: center; font-weight: 700; }
 .result-crypto.fail { background: #fbe6e4; color: #9c2218; }
@@ -569,8 +589,124 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 
 .mobile-tabs { display: none; }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar & toolbar tucked cleanly in right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 6px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { display: contents; }
+  .table-felt {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    min-height: 0;
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 2px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    align-items: baseline;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .level-select { min-width: 64px; height: 40px; padding: 0 4px; }
+  .lang-select { flex: 1 1 auto; min-width: 84px; height: 40px; }
+  .icon-btn { width: 40px; height: 40px; min-width: 40px; }
+  .side-toolbar {
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 0.86fr) minmax(0, 0.92fr) minmax(0, 0.92fr);
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .undo-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    min-width: 0;
+  }
+  .side-toolbar .tool-btn {
+    min-height: 38px;
+    padding: 0 4px;
+    font-size: 0.74rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 3;
+    min-height: 0;
+  }
+  .table-meta-bar { font-size: 0.74rem; }
+  .tnh-arena {
+    padding: 16px 18px 18px;
+    gap: 10px;
+    justify-content: space-evenly;
+    border-radius: 20px 20px 104px 104px;
+  }
+  .dealer-zone { max-width: min(720px, 100%); gap: 6px; }
+  .dealer-head { font-size: 0.86rem; gap: 8px; }
+  .cards-row { min-height: 112px; }
+  .dealer-cards .pcard-svg {
+    width: clamp(72px, min(7.6vw, 12.2vh), 120px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+    margin-left: -18px;
+  }
+  .turn-banner { font-size: 0.86rem; padding: 4px 14px; }
+  .seats-arc { gap: 10px; align-items: stretch; }
+  .seat-box {
+    max-width: min(560px, 100%);
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .seat-box-head { font-size: 0.82rem; }
+  .hand-cards { min-height: 116px; }
+  .hand-cards .pcard-svg {
+    width: clamp(76px, min(8.2vw, 13vh), 128px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+    margin-left: -20px;
+  }
+  .seat-box.compact {
+    max-width: 280px;
+    padding: 8px 6px;
+  }
+  .seat-box.compact .seat-box-head { font-size: 0.72rem; }
+  .seat-box.compact .hand-cards { min-height: 82px; }
+  .seat-box.compact .hand-cards .pcard-svg {
+    width: clamp(54px, min(4.7vw, 8.8vh), 82px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+    margin-left: -28px;
+  }
+  .seat-box.compact .hand-cards .pcard-svg:first-child { margin-left: 0; }
+  .action-deck { padding: 9px 12px; gap: 7px; }
+  .play-controls .act-btn { min-height: 48px; font-size: 0.96rem; }
+}
+
 .app-toast {
-  position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%); margin: 0;
+  position: fixed; inset: auto auto 64px 50%; transform: translateX(-50%); margin: 0;
   padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent);
   background: #1f2a25; color: #f4f1e8; font-size: 0.82rem; font-weight: 600;
   box-shadow: 0 6px 20px rgba(0,0,0,0.28); max-width: calc(100vw - 24px); text-align: center;
@@ -578,15 +714,15 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 
 /* Mobile Responsive Full-Viewport + 4 Bottom Tabs (<= 959px) */
 @media (max-width: 959px) {
-  .topbar { padding: 3px 6px; gap: 4px; }
-  .brand-row { gap: 4px; }
-  .app-title { font-size: 0.90rem; }
-  .mode-badge { display: none; }
-  .version-tag { font-size: 0.64rem; }
-  .top-controls { gap: 4px; }
-  .ctrl-select { height: 38px; }
-  .level-select { min-width: 56px; padding: 0 3px; font-size: 0.74rem; }
-  .lang-select { min-width: 5.6rem; max-width: 6.8rem; padding: 0 3px; font-size: 0.74rem; }
+  .topbar { flex-wrap: wrap; padding: 4px 8px 5px; gap: 4px; }
+  .brand-row { width: 100%; justify-content: flex-start; gap: 6px; }
+  .app-title { font-size: 0.96rem; }
+  .mode-badge { display: inline-flex; font-size: 0.68rem; padding: 1px 6px; }
+  .version-tag { font-size: 0.68rem; }
+  .top-controls { width: 100%; justify-content: space-between; gap: 4px; }
+  .ctrl-select { height: 40px; }
+  .level-select { min-width: 64px; padding: 0 4px; font-size: 0.78rem; }
+  .lang-select { flex: 1 1 auto; min-width: 6.4rem; max-width: none; padding: 0 6px; font-size: 0.78rem; }
   .icon-btn { width: 44px; height: 44px; min-width: 44px; }
 
   .workspace { display: flex; flex-direction: column; padding: 4px 4px 2px; gap: 0; overflow: hidden; }
@@ -753,6 +889,7 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
             <!-- Compact End-of-Round Result Overlay (covers arena only, keeps bottom bet controls usable!) -->
             <div id="roundResult" class="round-result" hidden>
               <div class="result-card">
+                <button id="resultDismissBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
                 <h2 id="resultHeadline" class="result-title">Round Complete</h2>
                 <p id="resultSub" class="result-sub"></p>
                 <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -851,7 +988,7 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill status-toggle-btn" aria-pressed="false" data-text="evalOff">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to inspect exact finite-shoe DP EV for Hit vs Stand, bust %, 10.5 / 5-Card odds, and half-point card advice.</p>
@@ -1298,6 +1435,9 @@ const RELEASE = 'v002';
     seatYou: 'You',
     seatPlayer: 'Player',
     seatAi: 'AI',
+    seatPosYou: 'Seat {n} (You)',
+    seatPosPlayer: 'Seat {n}',
+    seatPosAi: 'Seat {n} (AI)',
     bankerTag: 'Banker',
     metricHalf: 'J/Q/K (0.5)',
     metricSmall: 'A/2/3 Small',
@@ -1567,6 +1707,9 @@ const RELEASE = 'v002';
     seatYou: '你',
     seatPlayer: '玩家',
     seatAi: '電腦',
+    seatPosYou: '{n} 號位（你）',
+    seatPosPlayer: '{n} 號位',
+    seatPosAi: '{n} 號位（電腦）',
     bankerTag: '莊家',
     metricHalf: '半點 J/Q/K',
     metricSmall: '小牌 A/2/3',
@@ -1836,6 +1979,9 @@ const RELEASE = 'v002';
     seatYou: '你',
     seatPlayer: '玩家',
     seatAi: '电脑',
+    seatPosYou: '{n} 号位（你）',
+    seatPosPlayer: '{n} 号位',
+    seatPosAi: '{n} 号位（电脑）',
     bankerTag: '庄家',
     metricHalf: '半点 J/Q/K',
     metricSmall: '小牌 A/2/3',
@@ -1899,7 +2045,8 @@ const RELEASE = 'v002';
     download: 'オフライン HTML を保存', downloadHelp: '外部依存なしの単体 HTML を保存します。',
     fixedVersion: 'このオフライン HTML は保存時の版で固定されます。', feedbackLink: '不具合・要望を送る ↗',
     moreApps: 'TaiOne の他のアプリを見る ↗', casualNotice: '仮想チップのみ', rebuyBtn: '無料補充',
-    outBust: 'バースト', outWin: '勝ち', outLose: '負け', outPush: '引き分け'
+    outBust: 'バースト', outWin: '勝ち', outLose: '負け', outPush: '引き分け',
+    seatPosYou: '席{n}（あなた）', seatPosPlayer: '席{n}', seatPosAi: '席{n}（AI）'
   });
   const ko = Object.assign({}, en, {
     appTitle: '텐 앤 하프 (십점반)', modeSolo: '싱글 vs AI', modeLocal: '패스 앤 플레이', modeP2P: '온라인 P2P',
@@ -1909,7 +2056,8 @@ const RELEASE = 'v002';
     checkUpdate: '업데이트 확인 및 설치', updates: '설치된 앱은 “업데이트 확인 및 설치”를 누를 때만 업데이트됩니다.',
     download: '오프라인 HTML 저장', downloadHelp: '외부 의존성 없는 단독 HTML 파일을 저장합니다.',
     fixedVersion: '이 오프라인 HTML은 저장된 버전으로 고정됩니다.', feedbackLink: '오류·아이디어 제보 ↗',
-    moreApps: 'TaiOne의 다른 앱 보기 ↗', casualNotice: '가상 칩 전용', rebuyBtn: '무료 충전'
+    moreApps: 'TaiOne의 다른 앱 보기 ↗', casualNotice: '가상 칩 전용', rebuyBtn: '무료 충전',
+    seatPosYou: '{n}번석 (나)', seatPosPlayer: '{n}번석', seatPosAi: '{n}번석 (AI)'
   });
   const es = Object.assign({}, en, {
     appTitle: 'Diez y Medio Clásico', modeSolo: 'Solo vs IA', modeLocal: 'Pasar y jugar', modeP2P: 'P2P en línea',
@@ -1919,7 +2067,8 @@ const RELEASE = 'v002';
     checkUpdate: 'Buscar e instalar actualizaciones', updates: 'La copia instalada solo se actualiza al pulsar “Buscar e instalar actualizaciones”.',
     download: 'Descargar HTML sin conexión', downloadHelp: 'Guarda un archivo HTML independiente sin dependencias externas.',
     fixedVersion: 'Este HTML sin conexión permanece fijado a su versión guardada.', feedbackLink: 'Reportar problema o idea ↗',
-    moreApps: 'Ver otras apps de TaiOne ↗', casualNotice: 'Solo fichas virtuales', rebuyBtn: 'Recarga gratis'
+    moreApps: 'Ver otras apps de TaiOne ↗', casualNotice: 'Solo fichas virtuales', rebuyBtn: 'Recarga gratis',
+    seatPosYou: 'Asiento {n} (Tú)', seatPosPlayer: 'Asiento {n}', seatPosAi: 'Asiento {n} (IA)'
   });
   const pt = Object.assign({}, en, {
     appTitle: 'Dez e Meio Clássico', modeSolo: 'Solo vs IA', modeLocal: 'Passar e jogar', modeP2P: 'P2P online',
@@ -1929,7 +2078,8 @@ const RELEASE = 'v002';
     checkUpdate: 'Verificar e instalar atualizações', updates: 'A cópia instalada só atualiza ao tocar em “Verificar e instalar atualizações”.',
     download: 'Baixar HTML offline', downloadHelp: 'Salva um arquivo HTML independente sem dependências externas.',
     fixedVersion: 'Este HTML offline fica fixo na versão salva.', feedbackLink: 'Relatar problema ou ideia ↗',
-    moreApps: 'Explorar outros apps de TaiOne ↗', casualNotice: 'Apenas fichas virtuais', rebuyBtn: 'Recarga grátis'
+    moreApps: 'Explorar outros apps de TaiOne ↗', casualNotice: 'Apenas fichas virtuais', rebuyBtn: 'Recarga grátis',
+    seatPosYou: 'Lugar {n} (Você)', seatPosPlayer: 'Lugar {n}', seatPosAi: 'Lugar {n} (IA)'
   });
   const fr = Object.assign({}, en, {
     appTitle: 'Dix et Demi Classique', modeSolo: 'Solo vs IA', modeLocal: 'Passer et jouer', modeP2P: 'P2P en ligne',
@@ -1939,7 +2089,8 @@ const RELEASE = 'v002';
     checkUpdate: 'Rechercher et installer les mises à jour', updates: 'La copie installée ne se met à jour que via « Rechercher et installer les mises à jour ».',
     download: 'Télécharger le HTML hors ligne', downloadHelp: 'Enregistre un fichier HTML autonome sans dépendance externe.',
     fixedVersion: 'Ce fichier HTML hors ligne reste figé à la version enregistrée.', feedbackLink: 'Signaler un souci ou une idée ↗',
-    moreApps: 'Découvrir les autres apps de TaiOne ↗', casualNotice: 'Jetons virtuels uniquement', rebuyBtn: 'Recharge gratuite'
+    moreApps: 'Découvrir les autres apps de TaiOne ↗', casualNotice: 'Jetons virtuels uniquement', rebuyBtn: 'Recharge gratuite',
+    seatPosYou: 'Siège {n} (Vous)', seatPosPlayer: 'Siège {n}', seatPosAi: 'Siège {n} (IA)'
   });
   const de = Object.assign({}, en, {
     appTitle: 'Zehneinhalb Klassik', modeSolo: 'Solo gegen KI', modeLocal: 'Weitergeben', modeP2P: 'Online-P2P',
@@ -1949,7 +2100,8 @@ const RELEASE = 'v002';
     checkUpdate: 'Updates suchen und installieren', updates: 'Die installierte Kopie wird nur über „Updates suchen und installieren“ aktualisiert.',
     download: 'Offline-HTML herunterladen', downloadHelp: 'Speichert eine eigenständige HTML-Datei ohne externe Abhängigkeiten.',
     fixedVersion: 'Diese Offline-HTML bleibt auf ihrer gespeicherten Version fixiert.', feedbackLink: 'Problem oder Idee melden ↗',
-    moreApps: 'Weitere Apps von TaiOne entdecken ↗', casualNotice: 'Nur Spielchips', rebuyBtn: 'Gratis auffüllen'
+    moreApps: 'Weitere Apps von TaiOne entdecken ↗', casualNotice: 'Nur Spielchips', rebuyBtn: 'Gratis auffüllen',
+    seatPosYou: 'Platz {n} (Du)', seatPosPlayer: 'Platz {n}', seatPosAi: 'Platz {n} (KI)'
   });
   const it = Object.assign({}, en, {
     appTitle: 'Dieci e Mezzo Classico', modeSolo: 'Solo vs IA', modeLocal: 'Passa e gioca', modeP2P: 'P2P online',
@@ -1959,7 +2111,8 @@ const RELEASE = 'v002';
     checkUpdate: 'Controlla e installa aggiornamenti', updates: 'La copia installata si aggiorna solo premendo “Controlla e installa aggiornamenti”.',
     download: 'Scarica HTML offline', downloadHelp: 'Salva un file HTML autonomo senza dipendenze esterne.',
     fixedVersion: 'Questo HTML offline resta fissato alla versione salvata.', feedbackLink: 'Segnala problema o idea ↗',
-    moreApps: 'Scopri altre app di TaiOne ↗', casualNotice: 'Solo fiches virtuali', rebuyBtn: 'Ricarica gratis'
+    moreApps: 'Scopri altre app di TaiOne ↗', casualNotice: 'Solo fiches virtuali', rebuyBtn: 'Ricarica gratis',
+    seatPosYou: 'Posto {n} (Tu)', seatPosPlayer: 'Posto {n}', seatPosAi: 'Posto {n} (IA)'
   });
   const ru = Object.assign({}, en, {
     appTitle: 'Десять с половиной', modeSolo: 'Соло против ИИ', modeLocal: 'На одном устройстве', modeP2P: 'Онлайн P2P',
@@ -1969,7 +2122,8 @@ const RELEASE = 'v002';
     checkUpdate: 'Проверить и установить обновления', updates: 'Установленная копия обновляется только кнопкой «Проверить и установить обновления».',
     download: 'Скачать офлайн HTML', downloadHelp: 'Сохраняет автономный HTML-файл без внешних зависимостей.',
     fixedVersion: 'Этот офлайн HTML закреплён на сохранённой версии.', feedbackLink: 'Сообщить об ошибке или идее ↗',
-    moreApps: 'Другие приложения TaiOne ↗', casualNotice: 'Только виртуальные фишки', rebuyBtn: 'Пополнить бесплатно'
+    moreApps: 'Другие приложения TaiOne ↗', casualNotice: 'Только виртуальные фишки', rebuyBtn: 'Пополнить бесплатно',
+    seatPosYou: 'Место {n} (Вы)', seatPosPlayer: 'Место {n}', seatPosAi: 'Место {n} (ИИ)'
   });
   const tr = Object.assign({}, en, {
     appTitle: 'On Buçuk Klasik', modeSolo: 'Yapay Zekâya Karşı', modeLocal: 'Aynı Cihazda', modeP2P: 'Çevrimiçi P2P',
@@ -1979,7 +2133,8 @@ const RELEASE = 'v002';
     checkUpdate: 'Güncellemeleri kontrol et ve yükle', updates: 'Yüklü kopya yalnızca “Güncellemeleri kontrol et ve yükle” ile güncellenir.',
     download: 'Çevrimdışı HTML indir', downloadHelp: 'Dış bağımlılığı olmayan bağımsız HTML dosyası kaydeder.',
     fixedVersion: 'Bu çevrimdışı HTML kaydedilen sürümde sabit kalır.', feedbackLink: 'Sorun veya fikir bildir ↗',
-    moreApps: 'TaiOne’un diğer uygulamaları ↗', casualNotice: 'Yalnızca sanal çipler', rebuyBtn: 'Ücretsiz doldur'
+    moreApps: 'TaiOne’un diğer uygulamaları ↗', casualNotice: 'Yalnızca sanal çipler', rebuyBtn: 'Ücretsiz doldur',
+    seatPosYou: 'Koltuk {n} (Sen)', seatPosPlayer: 'Koltuk {n}', seatPosAi: 'Koltuk {n} (YZ)'
   });
   const ar = Object.assign({}, en, {
     appTitle: 'عشرة ونصف الكلاسيكية', modeSolo: 'فردي ضد الذكاء', modeLocal: 'تناوب محلي', modeP2P: 'لعب P2P مباشر',
@@ -1989,7 +2144,8 @@ const RELEASE = 'v002';
     checkUpdate: 'التحقق من التحديثات وتثبيتها', updates: 'يتم تحديث النسخة المثبتة فقط عند الضغط على “التحقق من التحديثات وتثبيتها”.',
     download: 'تنزيل HTML دون اتصال', downloadHelp: 'يحفظ ملف HTML مستقلاً دون اعتماد خارجي.',
     fixedVersion: 'ملف HTML هذا ثابت على نسخته المحفوظة ولا يتحدث تلقائياً.', feedbackLink: 'الإبلاغ عن مشكلة أو فكرة ↗',
-    moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗', casualNotice: 'فيشات افتراضية فقط', rebuyBtn: 'إعادة شحن مجانية'
+    moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗', casualNotice: 'فيشات افتراضية فقط', rebuyBtn: 'إعادة شحن مجانية',
+    seatPosYou: 'مقعد {n} (أنت)', seatPosPlayer: 'مقعد {n}', seatPosAi: 'مقعد {n} (ذكاء)'
   });
   const hi = Object.assign({}, en, {
     appTitle: 'दस और आधा (टेन एंड हाफ)', modeSolo: 'सोलो बनाम AI', modeLocal: 'पास और खेलें', modeP2P: 'ऑनलाइन P2P',
@@ -1999,7 +2155,8 @@ const RELEASE = 'v002';
     checkUpdate: 'अपडेट जाँचें और इंस्टॉल करें', updates: 'इंस्टॉल की गई प्रति केवल “अपडेट जाँचें और इंस्टॉल करें” दबाने पर अपडेट होती है।',
     download: 'ऑफ़लाइन HTML डाउनलोड करें', downloadHelp: 'बिना बाहरी निर्भरता वाली स्वतंत्र HTML फ़ाइल सहेजता है।',
     fixedVersion: 'यह ऑफ़लाइन HTML अपने सहेजे गए संस्करण पर स्थिर रहता है।', feedbackLink: 'समस्या या सुझाव भेजें ↗',
-    moreApps: 'TaiOne के अन्य ऐप देखें ↗', casualNotice: 'केवल वर्चुअल चिप्स', rebuyBtn: 'मुफ़्त रीबाय'
+    moreApps: 'TaiOne के अन्य ऐप देखें ↗', casualNotice: 'केवल वर्चुअल चिप्स', rebuyBtn: 'मुफ़्त रीबाय',
+    seatPosYou: 'सीट {n} (आप)', seatPosPlayer: 'सीट {n}', seatPosAi: 'सीट {n} (AI)'
   });
   const bn = Object.assign({}, en, {
     appTitle: 'দশ ও অর্ধেক (টেন অ্যান্ড হাফ)', modeSolo: 'একক বনাম AI', modeLocal: 'পাস ও প্লে', modeP2P: 'অনলাইন P2P',
@@ -2009,7 +2166,8 @@ const RELEASE = 'v002';
     checkUpdate: 'আপডেট যাচাই ও ইনস্টল করুন', updates: 'ইনস্টল কপিটি কেবল “আপডেট যাচাই ও ইনস্টল করুন” চাপলে আপডেট হয়।',
     download: 'অফলাইন HTML ডাউনলোড করুন', downloadHelp: 'বাহ্যিক নির্ভরতা ছাড়া স্বয়ংসম্পূর্ণ HTML ফাইল সংরক্ষণ করে।',
     fixedVersion: 'এই অফলাইন HTML সংরক্ষিত সংস্করণেই স্থির থাকে।', feedbackLink: 'সমস্যা বা পরামর্শ জানান ↗',
-    moreApps: 'TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗', casualNotice: 'শুধু ভার্চুয়াল চিপ', rebuyBtn: 'ফ্রি রিবাই'
+    moreApps: 'TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗', casualNotice: 'শুধু ভার্চুয়াল চিপ', rebuyBtn: 'ফ্রি রিবাই',
+    seatPosYou: 'আসন {n} (আপনি)', seatPosPlayer: 'আসন {n}', seatPosAi: 'আসন {n} (AI)'
   });
   const id = Object.assign({}, en, {
     appTitle: 'Sepuluh Setengah Klasik', modeSolo: 'Solo vs AI', modeLocal: 'Bergantian Lokal', modeP2P: 'P2P Daring',
@@ -2019,7 +2177,8 @@ const RELEASE = 'v002';
     checkUpdate: 'Periksa & pasang pembaruan', updates: 'Salinan terpasang hanya diperbarui saat mengetuk “Periksa & pasang pembaruan”.',
     download: 'Unduh HTML luring', downloadHelp: 'Menyimpan berkas HTML mandiri tanpa ketergantungan luar.',
     fixedVersion: 'HTML luring ini tetap pada versi saat disimpan.', feedbackLink: 'Laporkan masalah / ide ↗',
-    moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗', casualNotice: 'Chip virtual saja', rebuyBtn: 'Isi ulang gratis'
+    moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗', casualNotice: 'Chip virtual saja', rebuyBtn: 'Isi ulang gratis',
+    seatPosYou: 'Kursi {n} (Anda)', seatPosPlayer: 'Kursi {n}', seatPosAi: 'Kursi {n} (AI)'
   });
   const vi = Object.assign({}, en, {
     appTitle: 'Mười Điểm Rưỡi', modeSolo: 'Đơn đấu AI', modeLocal: 'Chuyền máy chơi', modeP2P: 'P2P trực tuyến',
@@ -2029,7 +2188,8 @@ const RELEASE = 'v002';
     checkUpdate: 'Kiểm tra và cài cập nhật', updates: 'Bản đã cài chỉ cập nhật khi bạn nhấn “Kiểm tra và cài cập nhật”.',
     download: 'Tải HTML ngoại tuyến', downloadHelp: 'Lưu tệp HTML độc lập không phụ thuộc bên ngoài.',
     fixedVersion: 'Tệp HTML ngoại tuyến này giữ cố định phiên bản đã lưu.', feedbackLink: 'Báo lỗi / góp ý ↗',
-    moreApps: 'Khám phá ứng dụng khác của TaiOne ↗', casualNotice: 'Chỉ dùng chip ảo', rebuyBtn: 'Nạp miễn phí'
+    moreApps: 'Khám phá ứng dụng khác của TaiOne ↗', casualNotice: 'Chỉ dùng chip ảo', rebuyBtn: 'Nạp miễn phí',
+    seatPosYou: 'Ghế {n} (Bạn)', seatPosPlayer: 'Ghế {n}', seatPosAi: 'Ghế {n} (AI)'
   });
   const th = Object.assign({}, en, {
     appTitle: 'สิบแต้มครึ่ง (เทนแอนด์ฮาล์ฟ)', modeSolo: 'เล่นเดี่ยวกับ AI', modeLocal: 'ผลัดกันเล่น', modeP2P: 'P2P ออนไลน์',
@@ -2039,7 +2199,8 @@ const RELEASE = 'v002';
     checkUpdate: 'ตรวจสอบและติดตั้งอัปเดต', updates: 'แอปที่ติดตั้งจะอัปเดตเฉพาะเมื่อกด “ตรวจสอบและติดตั้งอัปเดต”',
     download: 'ดาวน์โหลด HTML ออฟไลน์', downloadHelp: 'บันทึกไฟล์ HTML เดี่ยวโดยไม่พึ่งพาภายนอก',
     fixedVersion: 'ไฟล์ HTML ออฟไลน์นี้คงอยู่ที่เวอร์ชันที่บันทึกไว้', feedbackLink: 'แจ้งปัญหา / เสนอไอเดีย ↗',
-    moreApps: 'ดูแอปอื่นของ TaiOne ↗', casualNotice: 'ชิปเสมือนเท่านั้น', rebuyBtn: 'เติมฟรี'
+    moreApps: 'ดูแอปอื่นของ TaiOne ↗', casualNotice: 'ชิปเสมือนเท่านั้น', rebuyBtn: 'เติมฟรี',
+    seatPosYou: 'ที่นั่ง {n} (คุณ)', seatPosPlayer: 'ที่นั่ง {n}', seatPosAi: 'ที่นั่ง {n} (AI)'
   });
 
   const messages = {
@@ -5453,11 +5614,15 @@ const RELEASE = 'v002';
 
   function seatDisplayName(seat) {
     if (!seat) return '';
+    const n = seat.index + 1;
     if (appState.mode === 'solo' || appState.mode === 'puzzle') {
-      if (seat.index === 0 && seat.isHuman) return t('seatYou');
-      return t('seatAi') + ' ' + (seat.index + 1) + ' (Lv.' + seat.aiLevel + ')';
+      if (seat.index === 0 && seat.isHuman) return t('seatPosYou', { n });
+      return t('seatPosAi', { n });
     }
-    return seat.isHuman ? (t('seatPlayer') + ' ' + (seat.index + 1)) : (t('seatAi') + ' ' + (seat.index + 1));
+    if (appState.mode === 'p2p' && seat.index === appState.mySeat) {
+      return t('seatPosYou', { n });
+    }
+    return seat.isHuman ? t('seatPosPlayer', { n }) : t('seatPosAi', { n });
   }
 
   function fmtNet(v) {
@@ -5817,7 +5982,7 @@ const RELEASE = 'v002';
     if (!curtain) return false;
     const chk = needsPassCurtain();
     if (chk.need) {
-      const name = t('seatPlayer') + ' ' + (chk.seat + 1);
+      const name = t('seatPosPlayer', { n: chk.seat + 1 });
       el('curtainTitle').textContent = t('curtainTitle', { name });
       el('curtainDesc').textContent = t('curtainDesc', { name });
       appState.curtainSeat = chk.seat;
@@ -6285,6 +6450,8 @@ const RELEASE = 'v002';
 
     tag.textContent = appState.evalOn ? t('evalOn') : t('evalOff');
     tag.classList.toggle('on', appState.evalOn);
+    tag.setAttribute('aria-pressed', appState.evalOn ? 'true' : 'false');
+    tag.title = t('evalBtn');
 
     if (!appState.evalOn || curtainActive) {
       if (curtainActive) {
@@ -7069,14 +7236,17 @@ const RELEASE = 'v002';
       el('undoReqDialog').close();
       showToast(t('toastUndoDenied'));
     });
-    el('evalToggleBtn').addEventListener('click', () => {
+    const toggleEval = () => {
       appState.evalOn = !appState.evalOn;
       if (appState.evalOn) {
         if (window.innerWidth <= 959) setTab('eval');
         else setSideTab('eval');
       }
       renderAll();
-    });
+    };
+    el('evalToggleBtn').addEventListener('click', toggleEval);
+    const evalTagBtn = el('evalStatusTag');
+    if (evalTagBtn) evalTagBtn.addEventListener('click', toggleEval);
     el('newRoundBtn').addEventListener('click', () => {
       if (appState.mode === 'spectate' || (appState.mode === 'p2p' && !appState.isHost)) return;
       if (appState.game && appState.game.phase !== 'resolved' && appState.mode !== 'puzzle') {
@@ -7093,6 +7263,13 @@ const RELEASE = 'v002';
 
     // Result overlay
     el('resultNextBtn').addEventListener('click', dealNextRound);
+    const dismissBtn = el('resultDismissBtn');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        if (appState.game) appState.resultDismissedRound = appState.game.roundNo;
+        el('roundResult').hidden = true;
+      });
+    }
     el('resultReplayBtn').addEventListener('click', () => {
       if (appState.game) appState.resultDismissedRound = appState.game.roundNo;
       el('roundResult').hidden = true;
