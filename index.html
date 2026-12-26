@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Ten and a Half Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -53,13 +53,24 @@
 
     <!-- Main Dual-Pane Workspace (Desktop single-page; Mobile 4-tab full-viewport) -->
     <main class="workspace" data-tab="table">
-      <!-- Left Column: Felt Table -->
+      <!-- Left Column: Persistent Toolbar + Felt Table -->
       <section class="pane-table" aria-label="Ten and a Half table">
+        <div class="side-toolbar">
+          <div class="undo-group">
+            <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
+            <span class="undo-sep" aria-hidden="true">│</span>
+            <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
+          </div>
+          <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
+          <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
+          <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
+        </div>
+
         <div id="tableFelt" class="table-felt">
           <!-- Compact Table Meta Strip -->
           <div class="table-meta-bar">
             <div class="meta-left">
-              <span id="ruleTag" class="rule-tag" dir="ltr">1D · Tie→Banker · 5C×2 · 5Q×5 · SmartD</span>
+              <span id="ruleTag" class="rule-tag">1D · Banker Ties · 5C×2</span>
               <span id="roundTag" class="hand-tag" dir="ltr">#1</span>
               <span id="shoeBadge" class="shoe-tag" dir="ltr">52/52</span>
             </div>
@@ -77,15 +88,11 @@
             <div id="dealerZone" class="dealer-zone">
               <div class="dealer-head">
                 <span id="dealerTitle" class="dealer-title" data-text="bankerLabel">Banker</span>
-                <span id="dealerRulePill" class="dealer-rule-pill" dir="ltr">Smart</span>
+                <span id="dealerRulePill" class="dealer-rule-pill" dir="ltr">AI</span>
                 <span id="dealerTotalPill" class="total-pill" dir="ltr">—</span>
                 <span id="dealerCountPill" class="count-pill" dir="ltr">0/5</span>
               </div>
               <div id="dealerCards" class="cards-row dealer-cards" role="group" aria-label="Banker cards"></div>
-              <div class="progress-meter dealer-meter" aria-hidden="true">
-                <div id="dealerMeterFill" class="progress-fill" style="width:0%"></div>
-                <span class="meter-mark mark-75" title="7.5"></span>
-              </div>
             </div>
 
             <!-- Status / Turn Banner + Live Mobile Eval Line -->
@@ -97,14 +104,36 @@
             <!-- Puzzle Goal Banner -->
             <div id="puzzleBanner" class="puzzle-banner" hidden>
               <div class="puzzle-text">
-                <strong id="puzzleTitle"></strong>
+                <div class="puzzle-head-line">
+                  <strong id="puzzleTitle"></strong>
+                  <span id="puzzleResultTag" class="puzzle-result-tag" hidden></span>
+                </div>
                 <span id="puzzleDesc"></span>
               </div>
-              <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+              <div class="puzzle-actions">
+                <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+                <button id="puzzleNextBtn" type="button" class="mini-btn" data-text="puzzleNext">Next</button>
+                <button id="puzzleShareBtn" type="button" class="mini-btn" data-text="puzzleChallenge">Challenge</button>
+              </div>
             </div>
 
             <!-- 1-4 Player Seats Arc -->
             <div id="seatsArc" class="seats-arc" role="group" aria-label="Player seats"></div>
+
+            <!-- Compact End-of-Round Result Overlay (covers arena only, keeps bottom bet controls usable!) -->
+            <div id="roundResult" class="round-result" hidden>
+              <div class="result-card">
+                <h2 id="resultHeadline" class="result-title">Round Complete</h2>
+                <p id="resultSub" class="result-sub"></p>
+                <div id="resultCrypto" class="result-crypto" hidden></div>
+                <div id="resultRows" class="result-rows"></div>
+                <div class="result-actions">
+                  <button id="resultNextBtn" type="button" class="act-btn primary" data-text="nextRound">Next Round</button>
+                  <button id="resultReplayBtn" type="button" class="act-btn" data-text="reviewHand">Review</button>
+                  <button id="resultShareBtn" type="button" class="act-btn" data-text="share">Share</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Stationary Bottom Control Deck (Bet / Play) -->
@@ -116,6 +145,7 @@
 
             <!-- Betting Phase Strip -->
             <div id="betControls" class="bet-controls" hidden>
+              <div id="betSeatSwitch" class="bet-seat-switch" hidden></div>
               <div class="chip-rack">
                 <button type="button" class="chip-btn" data-chip="10">+10</button>
                 <button type="button" class="chip-btn" data-chip="25">+25</button>
@@ -136,36 +166,11 @@
               <button id="standBtn" type="button" class="act-btn stand-btn" data-text="stand">Stand</button>
             </div>
           </div>
-
-          <!-- Compact End-of-Round Result Overlay -->
-          <div id="roundResult" class="round-result" hidden>
-            <div class="result-card">
-              <h2 id="resultHeadline" class="result-title">Round Complete</h2>
-              <p id="resultSub" class="result-sub"></p>
-              <div id="resultCrypto" class="result-crypto" hidden></div>
-              <div id="resultRows" class="result-rows"></div>
-              <div class="result-actions">
-                <button id="resultNextBtn" type="button" class="act-btn primary" data-text="nextRound">Next Round</button>
-                <button id="resultReplayBtn" type="button" class="act-btn" data-text="reviewHand">Review</button>
-                <button id="resultShareBtn" type="button" class="act-btn" data-text="share">Share</button>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      <!-- Right Column: Toolbar, Scoreboard, Side Tabs (Tracker / Record / Eval) -->
+      <!-- Right Column: Scoreboard, Side Tabs (Tracker / Record / Eval) -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
-        <div class="side-toolbar">
-          <div class="undo-group">
-            <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
-            <span class="undo-sep" aria-hidden="true">│</span>
-            <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
-          </div>
-          <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
-          <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
-          <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
-        </div>
 
         <!-- Cumulative Scoreboard -->
         <section class="side-card panel-score" aria-label="Scoreboard">
@@ -276,18 +281,9 @@
             <option value="4" data-text="players4">4 Seats</option>
           </select>
         </div>
-        <label class="switch-row"><input id="rAllFaceUp" type="checkbox"><span data-text="allFaceUp">Show other seats’ hole cards (uncheck for private Pass &amp; Play)</span></label>
         <div id="seatConfigBox" class="seat-config-box"></div>
-        <div class="field-row">
-          <label for="assistPolicySelect" data-text="assistPolicy">Computer assist</label>
-          <select id="assistPolicySelect" class="ctrl-select">
-            <option value="off" data-text="assistOff">Off</option>
-            <option value="all" data-text="assistAll">All players</option>
-            <option value="seat0" data-text="assistSeat0">Seat 1 only</option>
-          </select>
-        </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA): commutative shoe encryption with single-player hole card decryption and progressive public hits. AI seats run transparently on the host device.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Host-dealt P2P table with local 257-bit SRA fairness proof verification. Spectators see zero hole cards; AI seats run transparently on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -303,74 +299,67 @@
           </div>
           <div id="p2pRoomInfo" class="p2p-room-info" hidden></div>
           <div class="p2p-leave-row" id="p2pLeaveRow" hidden>
-            <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (Handover Keys to AI)</button>
+            <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (AI Takeover)</button>
             <button id="disconnectBtn" type="button" class="mini-btn" data-text="disconnect">Close Room</button>
           </div>
         </div>
       </div>
 
       <div class="form-section">
-        <h3 data-text="ruleVariants">Rule Variants</h3>
+        <h3 data-text="ruleVariants">Rule Presets</h3>
         <div class="seg-row" id="presetSegRow">
           <button type="button" class="seg-btn active" data-preset="tw_classic" data-text="presetClassic">Taiwan Classic</button>
           <button type="button" class="seg-btn" data-preset="tw_newyear" data-text="presetNewYear">New Year Grab</button>
-          <button type="button" class="seg-btn" data-preset="tw_rotate" data-text="presetRotate">Rotating Banker</button>
           <button type="button" class="seg-btn" data-preset="friendly_push" data-text="presetPush">Friendly Push</button>
-          <button type="button" class="seg-btn" data-preset="double_deck" data-text="presetDouble">2-Deck Shoe</button>
         </div>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="ruleDecks">Shoe Decks</span>
-            <select id="rDecks" class="ctrl-select">
-              <option value="1" selected>1 (52)</option>
-              <option value="2">2 (104)</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleTie">Tie Rule</span>
-            <select id="rTieRule" class="ctrl-select">
-              <option value="dealer_win" selected data-text="tieDealerWin">Banker Wins Tie</option>
-              <option value="push" data-text="tiePush">Push (Return Bet)</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleFiveCardMult">5-Card Multiplier</span>
-            <select id="rFiveCardMult" class="ctrl-select">
-              <option value="2" selected>×2</option>
-              <option value="3">×3</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleDealerDraw">Banker Rule</span>
-            <select id="rDealerRule" class="ctrl-select">
-              <option value="smart" selected data-text="dealerSmart">Smart AI Banker</option>
-              <option value="min75" data-text="dealerMin75">Hit until ≥ 7.5</option>
-              <option value="min80" data-text="dealerMin80">Hit until ≥ 8.0</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleBankerMode">Banker Rotation</span>
-            <select id="rBankerMode" class="ctrl-select">
-              <option value="fixed" selected data-text="bankerFixed">Fixed AI Banker</option>
-              <option value="rotate" data-text="bankerRotate">Rotate Each Round</option>
-              <option value="winner_takes" data-text="bankerWinner">Special Winner Takes Banker</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="rFiveCourt" type="checkbox" checked><span data-text="ruleFiveCourt">Five-Court J/Q/K (×5)</span></label>
-          <label class="switch-row"><input id="rKingTenHalf" type="checkbox" checked><span data-text="ruleKingTenHalf">King 5-Card 10.5 (×3)</span></label>
-          <label class="switch-row"><input id="rBankerSpecialMult" type="checkbox" checked><span data-text="ruleBankerSpecial">Banker earns special multipliers</span></label>
-          <label class="switch-row"><input id="rDealerInstant" type="checkbox"><span data-text="ruleDealerInstant">Natural 10.5 instant reveal</span></label>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
+        <details class="adv-rules-details">
+          <summary data-text="advancedRules">Advanced Rules &amp; Table Policy</summary>
+          <div class="rules-grid">
+            <label class="field-check"><span data-text="ruleDecks">Shoe Decks</span>
+              <select id="rDecks" class="ctrl-select">
+                <option value="1" selected>1 (52)</option>
+                <option value="2">2 (104)</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleTie">Tie Rule</span>
+              <select id="rTieRule" class="ctrl-select">
+                <option value="dealer_win" selected data-text="tieDealerWin">Banker Wins Tie</option>
+                <option value="push" data-text="tiePush">Push (Return Bet)</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleFiveCardMult">5-Card Multiplier</span>
+              <select id="rFiveCardMult" class="ctrl-select">
+                <option value="2" selected>×2</option>
+                <option value="3">×3</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleDealerDraw">Banker Rule</span>
+              <select id="rDealerRule" class="ctrl-select">
+                <option value="smart" selected data-text="dealerSmart">Smart AI Banker</option>
+                <option value="min75" data-text="dealerMin75">Hit until ≥ 7.5</option>
+                <option value="min80" data-text="dealerMin80">Hit until ≥ 8.0</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleBankerMode">Banker Rotation</span>
+              <select id="rBankerMode" class="ctrl-select">
+                <option value="fixed" selected data-text="bankerFixed">Fixed AI Banker</option>
+                <option value="rotate" data-text="bankerRotate">Rotate Each Round</option>
+                <option value="winner_takes" data-text="bankerWinner">Special Winner Takes Banker</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="assistPolicy">Computer assist</span>
+              <select id="assistPolicySelect" class="ctrl-select">
+                <option value="off" data-text="assistOff">Off</option>
+                <option value="all" data-text="assistAll">All players</option>
+                <option value="seat0" data-text="assistSeat0">Seat 1 only</option>
+              </select>
+            </label>
+            <label class="switch-row"><input id="rFiveCourt" type="checkbox" checked><span data-text="ruleFiveCourt">Five-Court J/Q/K (×5)</span></label>
+            <label class="switch-row"><input id="rKingTenHalf" type="checkbox" checked><span data-text="ruleKingTenHalf">King 5-Card 10.5 (×3)</span></label>
+            <label class="switch-row"><input id="rBankerSpecialMult" type="checkbox" checked><span data-text="ruleBankerSpecial">Banker earns special multipliers</span></label>
+            <label class="switch-row"><input id="rAllFaceUp" type="checkbox"><span data-text="allFaceUp">Show other seats’ hole cards (uncheck for private Pass &amp; Play)</span></label>
+          </div>
+        </details>
       </div>
     </div>
     <div class="modal-actions">
@@ -485,7 +474,7 @@
       <footer class="help-footer">
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=ten-and-half&v=v001&lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / request ↗</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=ten-and-half&v=v002&lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / request ↗</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>

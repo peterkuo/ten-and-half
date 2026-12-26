@@ -121,7 +121,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .level-select { min-width: 74px; }
 .lang-select { min-width: 114px; white-space: nowrap; }
 .icon-btn {
-  width: 36px; height: 36px; min-width: 36px; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
   font-weight: 700; cursor: pointer; padding: 0;
 }
@@ -133,7 +133,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr);
   gap: 10px; padding: 8px 10px 10px; overflow: hidden;
 }
-.pane-table { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.pane-table { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .table-felt {
   position: relative; flex: 1; min-height: 0;
   display: flex; flex-direction: column; justify-content: space-between;
@@ -159,6 +159,7 @@ html[data-felt="linen"] .host-ai-badge { color: #7a4b00; }
 
 /* Felt Arena */
 .tnh-arena {
+  position: relative;
   flex: 1; min-height: 0;
   display: flex; flex-direction: column; justify-content: space-between; align-items: center;
   border-radius: 18px 18px 96px 96px;
@@ -190,20 +191,6 @@ html[data-felt="linen"] .host-ai-badge { color: #7a4b00; }
 .dealer-cards .pcard-svg { width: 60px; height: 86px; margin-left: -14px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.34)); }
 .dealer-cards .pcard-svg:first-child { margin-left: 0; }
 
-/* 7.5 / 10.5 Half-Point Progress Meter */
-.progress-meter {
-  position: relative; width: 100%; height: 6px; border-radius: 999px;
-  background: rgba(0,0,0,0.28); overflow: hidden; border: 1px solid var(--felt-border);
-}
-.dealer-meter { max-width: 190px; }
-.progress-fill { height: 100%; background: #63c28d; transition: width 0.2s ease, background 0.2s ease; }
-.progress-fill.warn { background: var(--gold); }
-.progress-fill.bust { background: #d44d42; }
-.meter-mark {
-  position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.68);
-}
-.meter-mark.mark-75 { left: 71.4%; } /* 7.5 / 10.5 */
-
 .center-status { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 100%; flex-shrink: 0; }
 .turn-banner {
   font-size: 0.80rem; font-weight: 600; padding: 3px 12px; border-radius: 999px;
@@ -218,12 +205,19 @@ html[data-felt="linen"] .host-ai-badge { color: #7a4b00; }
 }
 
 .puzzle-banner {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 5px 10px; border-radius: 9px; background: var(--felt-chip); border: 1px solid var(--gold);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 10px; border-radius: 9px; background: var(--felt-chip); border: 1px solid var(--gold);
   font-size: 0.75rem; width: 100%; flex-shrink: 0;
 }
-.puzzle-text { display: flex; flex-direction: column; min-width: 0; }
+.puzzle-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 180px; }
+.puzzle-head-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.puzzle-result-tag {
+  font-size: 0.68rem; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+  background: #2d7a4f; color: #fff; white-space: nowrap;
+}
+.puzzle-result-tag.wrong { background: #b56c18; }
 .puzzle-text span { color: var(--felt-muted); font-size: 0.70rem; }
+.puzzle-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex-shrink: 0; }
 
 /* 1-4 Player Seats Arc */
 .seats-arc {
@@ -295,11 +289,19 @@ html[data-felt="linen"] .self-summary strong { color: #7a4b00; }
 .rebuy-btn { background: #e5b855 !important; color: #1f1b15 !important; border-color: #c29534 !important; font-weight: 700; }
 
 .bet-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bet-seat-switch { display: flex; gap: 4px; flex-wrap: wrap; width: 100%; }
+.seat-switch-btn {
+  min-height: 32px; padding: 2px 10px; border-radius: 999px;
+  border: 1px solid var(--felt-border); background: var(--felt-chip); color: var(--felt-muted);
+  font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.seat-switch-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(229, 184, 85, 0.16); }
+html[data-felt="linen"] .seat-switch-btn.active { color: #7a4b00; }
 .chip-rack { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 .chip-btn {
-  min-height: 36px; min-width: 46px; padding: 0 9px; border-radius: 999px;
+  min-height: 44px; min-width: 48px; padding: 0 10px; border-radius: 999px;
   border: 2px dashed rgba(246, 243, 235, 0.50); background: var(--felt-chip); color: var(--felt-ink);
-  font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer;
+  font-size: 0.79rem; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .chip-btn:hover { border-color: var(--gold); }
 .chip-btn.accent { border-style: solid; border-color: var(--gold); color: var(--gold); }
@@ -308,8 +310,8 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 .bet-confirm-row { display: flex; align-items: center; gap: 8px; }
 .bet-readout { display: flex; align-items: center; gap: 5px; font-size: 0.80rem; font-weight: 700; }
 .bet-num-input {
-  width: 78px; height: 36px; border-radius: 8px; border: 1px solid var(--felt-border);
-  background: var(--surface); color: var(--ink); padding: 0 7px; font-size: 0.84rem;
+  width: 80px; height: 44px; border-radius: 8px; border: 1px solid var(--felt-border);
+  background: var(--surface); color: var(--ink); padding: 0 7px; font-size: 0.86rem;
   font-weight: 700; font-variant-numeric: tabular-nums; text-align: right;
 }
 .deal-btn { min-width: 96px; }
@@ -345,7 +347,7 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 .undo-group .tool-btn { border: none; border-radius: 0; }
 .undo-sep { color: var(--line); font-size: 0.75rem; }
 .tool-btn {
-  min-height: 36px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px;
+  min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--surface); color: var(--ink); font-size: 0.79rem; font-weight: 600;
   cursor: pointer; white-space: nowrap;
 }
@@ -555,6 +557,16 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 .help-footer a { color: var(--accent); }
 .more-apps-link, .feedback-link { font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
 
+.adv-rules-details {
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg);
+}
+.adv-rules-details summary {
+  cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--accent);
+  list-style-position: inside; user-select: none; min-height: 28px; display: flex; align-items: center;
+}
+.adv-rules-details[open] summary { margin-bottom: 8px; }
+.eval-enable-btn { align-self: flex-start; min-height: 40px; }
+
 .mobile-tabs { display: none; }
 
 .app-toast {
@@ -566,18 +578,20 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 
 /* Mobile Responsive Full-Viewport + 4 Bottom Tabs (<= 959px) */
 @media (max-width: 959px) {
-  .topbar { padding: 4px 8px; gap: 4px; }
-  .brand-row { gap: 5px; }
-  .app-title { font-size: 0.94rem; }
+  .topbar { padding: 3px 6px; gap: 4px; }
+  .brand-row { gap: 4px; }
+  .app-title { font-size: 0.90rem; }
   .mode-badge { display: none; }
-  .version-tag { font-size: 0.66rem; }
-  .level-select { min-width: 60px; padding: 0 4px; font-size: 0.76rem; }
-  .lang-select { min-width: 7.4rem; padding: 0 4px; font-size: 0.76rem; }
-  .icon-btn { width: 34px; height: 34px; min-width: 34px; }
+  .version-tag { font-size: 0.64rem; }
+  .top-controls { gap: 4px; }
+  .ctrl-select { height: 38px; }
+  .level-select { min-width: 56px; padding: 0 3px; font-size: 0.74rem; }
+  .lang-select { min-width: 5.6rem; max-width: 6.8rem; padding: 0 3px; font-size: 0.74rem; }
+  .icon-btn { width: 44px; height: 44px; min-width: 44px; }
 
   .workspace { display: flex; flex-direction: column; padding: 4px 4px 2px; gap: 0; overflow: hidden; }
   .workspace[data-tab="table"] .pane-side { display: none; }
-  .workspace[data-tab="table"] .pane-table { flex: 1; display: flex; }
+  .workspace[data-tab="table"] .pane-table { flex: 1; display: flex; gap: 4px; }
 
   .workspace[data-tab="tracker"] .pane-table,
   .workspace[data-tab="record"] .pane-table,
@@ -603,28 +617,37 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
   .workspace[data-tab="eval"] .panel-tracker,
   .workspace[data-tab="eval"] .panel-record { display: none !important; }
 
+  .side-toolbar { flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding: 0 2px; scrollbar-width: none; }
+  .side-toolbar::-webkit-scrollbar { display: none; }
+  .tool-btn { min-height: 44px; padding: 0 8px; font-size: 0.76rem; flex-shrink: 0; }
+  .undo-group { flex-shrink: 0; }
+
   .table-felt { padding: 5px 6px 6px; border-radius: 10px; gap: 5px; }
   .casual-badge { display: none; }
   .tnh-arena { border-radius: 12px 12px 44px 44px; border-width: 4px; padding: 8px 6px 10px; gap: 6px; }
   .dealer-cards .pcard-svg { width: 52px; height: 74px; margin-left: -12px; }
   .cards-row { min-height: 74px; }
   .seats-arc { gap: 6px; }
+  .seats-arc.multi-seats {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch; overflow-x: visible;
+  }
   .seat-box { padding: 5px; }
   .hand-cards .pcard-svg { width: 48px; height: 68px; margin-left: -16px; }
   .seat-box.compact .hand-cards .pcard-svg { width: 38px; height: 54px; margin-left: -16px; }
   .hand-cards { min-height: 68px; }
   .action-deck { padding: 6px; gap: 5px; }
   .play-controls .act-btn { font-size: 0.92rem; min-height: 46px; }
-  .chip-btn { min-width: 40px; min-height: 36px; padding: 0 7px; font-size: 0.73rem; }
-  .bet-num-input { width: 66px; height: 34px; }
-  .deal-btn { min-width: 78px; min-height: 40px; }
+  .chip-btn { min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 0.74rem; }
+  .bet-num-input { width: 68px; height: 44px; }
+  .deal-btn { min-width: 78px; min-height: 44px; }
 
   .mobile-tabs {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
     padding: 4px 6px 6px; border-top: 1px solid var(--line); background: var(--bg); flex-shrink: 0;
   }
   .tab-btn {
-    min-height: 40px; border: 1px solid var(--line); border-radius: 9px;
+    min-height: 44px; border: 1px solid var(--line); border-radius: 9px;
     background: var(--surface); color: var(--muted); font-size: 0.80rem; font-weight: 700; cursor: pointer;
     min-width: 0; padding: 0 4px;
   }
@@ -643,7 +666,7 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Ten and a Half Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -660,13 +683,24 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 
     <!-- Main Dual-Pane Workspace (Desktop single-page; Mobile 4-tab full-viewport) -->
     <main class="workspace" data-tab="table">
-      <!-- Left Column: Felt Table -->
+      <!-- Left Column: Persistent Toolbar + Felt Table -->
       <section class="pane-table" aria-label="Ten and a Half table">
+        <div class="side-toolbar">
+          <div class="undo-group">
+            <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
+            <span class="undo-sep" aria-hidden="true">│</span>
+            <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
+          </div>
+          <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
+          <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
+          <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
+        </div>
+
         <div id="tableFelt" class="table-felt">
           <!-- Compact Table Meta Strip -->
           <div class="table-meta-bar">
             <div class="meta-left">
-              <span id="ruleTag" class="rule-tag" dir="ltr">1D · Tie→Banker · 5C×2 · 5Q×5 · SmartD</span>
+              <span id="ruleTag" class="rule-tag">1D · Banker Ties · 5C×2</span>
               <span id="roundTag" class="hand-tag" dir="ltr">#1</span>
               <span id="shoeBadge" class="shoe-tag" dir="ltr">52/52</span>
             </div>
@@ -684,15 +718,11 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
             <div id="dealerZone" class="dealer-zone">
               <div class="dealer-head">
                 <span id="dealerTitle" class="dealer-title" data-text="bankerLabel">Banker</span>
-                <span id="dealerRulePill" class="dealer-rule-pill" dir="ltr">Smart</span>
+                <span id="dealerRulePill" class="dealer-rule-pill" dir="ltr">AI</span>
                 <span id="dealerTotalPill" class="total-pill" dir="ltr">—</span>
                 <span id="dealerCountPill" class="count-pill" dir="ltr">0/5</span>
               </div>
               <div id="dealerCards" class="cards-row dealer-cards" role="group" aria-label="Banker cards"></div>
-              <div class="progress-meter dealer-meter" aria-hidden="true">
-                <div id="dealerMeterFill" class="progress-fill" style="width:0%"></div>
-                <span class="meter-mark mark-75" title="7.5"></span>
-              </div>
             </div>
 
             <!-- Status / Turn Banner + Live Mobile Eval Line -->
@@ -704,14 +734,36 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
             <!-- Puzzle Goal Banner -->
             <div id="puzzleBanner" class="puzzle-banner" hidden>
               <div class="puzzle-text">
-                <strong id="puzzleTitle"></strong>
+                <div class="puzzle-head-line">
+                  <strong id="puzzleTitle"></strong>
+                  <span id="puzzleResultTag" class="puzzle-result-tag" hidden></span>
+                </div>
                 <span id="puzzleDesc"></span>
               </div>
-              <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+              <div class="puzzle-actions">
+                <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+                <button id="puzzleNextBtn" type="button" class="mini-btn" data-text="puzzleNext">Next</button>
+                <button id="puzzleShareBtn" type="button" class="mini-btn" data-text="puzzleChallenge">Challenge</button>
+              </div>
             </div>
 
             <!-- 1-4 Player Seats Arc -->
             <div id="seatsArc" class="seats-arc" role="group" aria-label="Player seats"></div>
+
+            <!-- Compact End-of-Round Result Overlay (covers arena only, keeps bottom bet controls usable!) -->
+            <div id="roundResult" class="round-result" hidden>
+              <div class="result-card">
+                <h2 id="resultHeadline" class="result-title">Round Complete</h2>
+                <p id="resultSub" class="result-sub"></p>
+                <div id="resultCrypto" class="result-crypto" hidden></div>
+                <div id="resultRows" class="result-rows"></div>
+                <div class="result-actions">
+                  <button id="resultNextBtn" type="button" class="act-btn primary" data-text="nextRound">Next Round</button>
+                  <button id="resultReplayBtn" type="button" class="act-btn" data-text="reviewHand">Review</button>
+                  <button id="resultShareBtn" type="button" class="act-btn" data-text="share">Share</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Stationary Bottom Control Deck (Bet / Play) -->
@@ -723,6 +775,7 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 
             <!-- Betting Phase Strip -->
             <div id="betControls" class="bet-controls" hidden>
+              <div id="betSeatSwitch" class="bet-seat-switch" hidden></div>
               <div class="chip-rack">
                 <button type="button" class="chip-btn" data-chip="10">+10</button>
                 <button type="button" class="chip-btn" data-chip="25">+25</button>
@@ -743,36 +796,11 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
               <button id="standBtn" type="button" class="act-btn stand-btn" data-text="stand">Stand</button>
             </div>
           </div>
-
-          <!-- Compact End-of-Round Result Overlay -->
-          <div id="roundResult" class="round-result" hidden>
-            <div class="result-card">
-              <h2 id="resultHeadline" class="result-title">Round Complete</h2>
-              <p id="resultSub" class="result-sub"></p>
-              <div id="resultCrypto" class="result-crypto" hidden></div>
-              <div id="resultRows" class="result-rows"></div>
-              <div class="result-actions">
-                <button id="resultNextBtn" type="button" class="act-btn primary" data-text="nextRound">Next Round</button>
-                <button id="resultReplayBtn" type="button" class="act-btn" data-text="reviewHand">Review</button>
-                <button id="resultShareBtn" type="button" class="act-btn" data-text="share">Share</button>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      <!-- Right Column: Toolbar, Scoreboard, Side Tabs (Tracker / Record / Eval) -->
+      <!-- Right Column: Scoreboard, Side Tabs (Tracker / Record / Eval) -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
-        <div class="side-toolbar">
-          <div class="undo-group">
-            <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
-            <span class="undo-sep" aria-hidden="true">│</span>
-            <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
-          </div>
-          <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
-          <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
-          <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
-        </div>
 
         <!-- Cumulative Scoreboard -->
         <section class="side-card panel-score" aria-label="Scoreboard">
@@ -883,18 +911,9 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
             <option value="4" data-text="players4">4 Seats</option>
           </select>
         </div>
-        <label class="switch-row"><input id="rAllFaceUp" type="checkbox"><span data-text="allFaceUp">Show other seats’ hole cards (uncheck for private Pass &amp; Play)</span></label>
         <div id="seatConfigBox" class="seat-config-box"></div>
-        <div class="field-row">
-          <label for="assistPolicySelect" data-text="assistPolicy">Computer assist</label>
-          <select id="assistPolicySelect" class="ctrl-select">
-            <option value="off" data-text="assistOff">Off</option>
-            <option value="all" data-text="assistAll">All players</option>
-            <option value="seat0" data-text="assistSeat0">Seat 1 only</option>
-          </select>
-        </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA): commutative shoe encryption with single-player hole card decryption and progressive public hits. AI seats run transparently on the host device.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Host-dealt P2P table with local 257-bit SRA fairness proof verification. Spectators see zero hole cards; AI seats run transparently on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -910,74 +929,67 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
           </div>
           <div id="p2pRoomInfo" class="p2p-room-info" hidden></div>
           <div class="p2p-leave-row" id="p2pLeaveRow" hidden>
-            <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (Handover Keys to AI)</button>
+            <button id="leaveToAiBtn" type="button" class="mini-btn" data-text="leaveToAi">Leave (AI Takeover)</button>
             <button id="disconnectBtn" type="button" class="mini-btn" data-text="disconnect">Close Room</button>
           </div>
         </div>
       </div>
 
       <div class="form-section">
-        <h3 data-text="ruleVariants">Rule Variants</h3>
+        <h3 data-text="ruleVariants">Rule Presets</h3>
         <div class="seg-row" id="presetSegRow">
           <button type="button" class="seg-btn active" data-preset="tw_classic" data-text="presetClassic">Taiwan Classic</button>
           <button type="button" class="seg-btn" data-preset="tw_newyear" data-text="presetNewYear">New Year Grab</button>
-          <button type="button" class="seg-btn" data-preset="tw_rotate" data-text="presetRotate">Rotating Banker</button>
           <button type="button" class="seg-btn" data-preset="friendly_push" data-text="presetPush">Friendly Push</button>
-          <button type="button" class="seg-btn" data-preset="double_deck" data-text="presetDouble">2-Deck Shoe</button>
         </div>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="ruleDecks">Shoe Decks</span>
-            <select id="rDecks" class="ctrl-select">
-              <option value="1" selected>1 (52)</option>
-              <option value="2">2 (104)</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleTie">Tie Rule</span>
-            <select id="rTieRule" class="ctrl-select">
-              <option value="dealer_win" selected data-text="tieDealerWin">Banker Wins Tie</option>
-              <option value="push" data-text="tiePush">Push (Return Bet)</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleFiveCardMult">5-Card Multiplier</span>
-            <select id="rFiveCardMult" class="ctrl-select">
-              <option value="2" selected>×2</option>
-              <option value="3">×3</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleDealerDraw">Banker Rule</span>
-            <select id="rDealerRule" class="ctrl-select">
-              <option value="smart" selected data-text="dealerSmart">Smart AI Banker</option>
-              <option value="min75" data-text="dealerMin75">Hit until ≥ 7.5</option>
-              <option value="min80" data-text="dealerMin80">Hit until ≥ 8.0</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleBankerMode">Banker Rotation</span>
-            <select id="rBankerMode" class="ctrl-select">
-              <option value="fixed" selected data-text="bankerFixed">Fixed AI Banker</option>
-              <option value="rotate" data-text="bankerRotate">Rotate Each Round</option>
-              <option value="winner_takes" data-text="bankerWinner">Special Winner Takes Banker</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="rFiveCourt" type="checkbox" checked><span data-text="ruleFiveCourt">Five-Court J/Q/K (×5)</span></label>
-          <label class="switch-row"><input id="rKingTenHalf" type="checkbox" checked><span data-text="ruleKingTenHalf">King 5-Card 10.5 (×3)</span></label>
-          <label class="switch-row"><input id="rBankerSpecialMult" type="checkbox" checked><span data-text="ruleBankerSpecial">Banker earns special multipliers</span></label>
-          <label class="switch-row"><input id="rDealerInstant" type="checkbox"><span data-text="ruleDealerInstant">Natural 10.5 instant reveal</span></label>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
+        <details class="adv-rules-details">
+          <summary data-text="advancedRules">Advanced Rules &amp; Table Policy</summary>
+          <div class="rules-grid">
+            <label class="field-check"><span data-text="ruleDecks">Shoe Decks</span>
+              <select id="rDecks" class="ctrl-select">
+                <option value="1" selected>1 (52)</option>
+                <option value="2">2 (104)</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleTie">Tie Rule</span>
+              <select id="rTieRule" class="ctrl-select">
+                <option value="dealer_win" selected data-text="tieDealerWin">Banker Wins Tie</option>
+                <option value="push" data-text="tiePush">Push (Return Bet)</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleFiveCardMult">5-Card Multiplier</span>
+              <select id="rFiveCardMult" class="ctrl-select">
+                <option value="2" selected>×2</option>
+                <option value="3">×3</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleDealerDraw">Banker Rule</span>
+              <select id="rDealerRule" class="ctrl-select">
+                <option value="smart" selected data-text="dealerSmart">Smart AI Banker</option>
+                <option value="min75" data-text="dealerMin75">Hit until ≥ 7.5</option>
+                <option value="min80" data-text="dealerMin80">Hit until ≥ 8.0</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleBankerMode">Banker Rotation</span>
+              <select id="rBankerMode" class="ctrl-select">
+                <option value="fixed" selected data-text="bankerFixed">Fixed AI Banker</option>
+                <option value="rotate" data-text="bankerRotate">Rotate Each Round</option>
+                <option value="winner_takes" data-text="bankerWinner">Special Winner Takes Banker</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="assistPolicy">Computer assist</span>
+              <select id="assistPolicySelect" class="ctrl-select">
+                <option value="off" data-text="assistOff">Off</option>
+                <option value="all" data-text="assistAll">All players</option>
+                <option value="seat0" data-text="assistSeat0">Seat 1 only</option>
+              </select>
+            </label>
+            <label class="switch-row"><input id="rFiveCourt" type="checkbox" checked><span data-text="ruleFiveCourt">Five-Court J/Q/K (×5)</span></label>
+            <label class="switch-row"><input id="rKingTenHalf" type="checkbox" checked><span data-text="ruleKingTenHalf">King 5-Card 10.5 (×3)</span></label>
+            <label class="switch-row"><input id="rBankerSpecialMult" type="checkbox" checked><span data-text="ruleBankerSpecial">Banker earns special multipliers</span></label>
+            <label class="switch-row"><input id="rAllFaceUp" type="checkbox"><span data-text="allFaceUp">Show other seats’ hole cards (uncheck for private Pass &amp; Play)</span></label>
+          </div>
+        </details>
       </div>
     </div>
     <div class="modal-actions">
@@ -1090,7 +1102,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=ten-and-half&v=v001&lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / request ↗</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=ten-and-half&v=v002&lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / request ↗</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1111,7 +1123,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 /*
@@ -1199,16 +1211,17 @@ const RELEASE = 'v001';
     assistOff: 'Off',
     assistAll: 'All players',
     assistSeat0: 'Seat 1 only',
-    p2pCryptoNote: 'Zero-trust Mental Poker (SRA): commutative shoe encryption with single-player hole card decryption and progressive public hits. AI seats run transparently on the host device.',
+    p2pCryptoNote: 'Host-dealt P2P table with local 257-bit SRA fairness proof verification. Spectators see zero hole cards; AI seats run transparently on the host device.',
     createRoom: 'Create Room',
     joinRoom: 'Join',
     spectate: 'Spectate',
     transportLabel: 'Transport',
     transportWebrtc: 'WebRTC (PeerJS Cloud)',
     transportLocal: 'Same-Browser Tabs',
-    leaveToAi: 'Leave (Handover Keys to AI)',
+    leaveToAi: 'Leave (AI Takeover)',
     disconnect: 'Close Room',
-    ruleVariants: 'Rule Variants',
+    ruleVariants: 'Rule Presets',
+    advancedRules: 'Advanced Rules & Table Policy',
     presetClassic: 'Taiwan Classic',
     presetNewYear: 'New Year Grab',
     presetRotate: 'Rotating Banker',
@@ -1280,7 +1293,7 @@ const RELEASE = 'v001';
     helpVariants: '**Rule variants & rotating banker**: Open **☰ Mode** to switch **1–2 decks**, **Banker wins tie vs Push**, **Smart / ≥7.5 / ≥8.0 banker rule**, and **Fixed / Rotating / Winner-Takes-Banker** New Year party modes. All rules sync into records, links, and P2P.',
     helpUndo: '**Undo rules**: Against AI, **↶ Undo │ ↷ Forward** is always allowed instantly. Between human players (Pass & Play / P2P), undo sends a consent request.',
     helpEval: '**◎ Eval & 4×13 Tracker**: Exact **finite-shoe integer DP** computes Hit vs Stand EV, next-card **bust %**, and **10.5 / 5-Card odds** using only public cards plus your own hole card. The **4×13 matrix** highlights remaining **J/Q/K half-point cards** in gold.',
-    helpCrypto: '**Online P2P & SRA crypto**: 4-char room code, QR join, up to 8 read-only spectators, and **257-bit Mental Poker (SRA)** commutative encryption with single-player hole card decryption and post-round proof verification. AI seats run transparently on the host device.',
+    helpCrypto: '**Online P2P & SRA fairness proof**: 4-char room code, QR join, up to 8 read-only spectators (zero hole cards). The host deals and runs local **257-bit Mental Poker (SRA)** proof verification each round; AI seats run transparently on the host device.',
     helpLeisure: '**Pure casual entertainment**: Virtual chips only with **one-click free rebuy** at zero balance. No real money, no top-ups, no prizes, and no gambling links.',
     seatYou: 'You',
     seatPlayer: 'Player',
@@ -1330,9 +1343,22 @@ const RELEASE = 'v001';
     roundHeadlineLose: 'Round settled ({net})',
     roundHeadlinePush: 'Push — bet returned',
     roundHeadlineDone: 'Round complete',
-    cryptoOk: '✓ SRA encrypted proof verified',
+    cryptoOk: '✓ SRA fairness proof verified',
     cryptoFail: '⚠ Proof mismatch detected',
     hostAiBadge: 'Host runs AI',
+    chipsUnit: 'chips',
+    enableEvalNow: 'Enable ◎ Eval',
+    ruleTagDecks: '{n}D',
+    ruleTagTieBanker: 'Banker Ties',
+    ruleTagTiePush: 'Push',
+    ruleTagFive: '5C×{m}',
+    ruleTagRotate: 'Rotate',
+    ruleTagWinner: 'Grab',
+    ioHostOnly: 'Only the room host can export the full hand record.',
+    puzzleNext: 'Next',
+    puzzleChallenge: 'Challenge',
+    puzzleSolvedOk: '✓ Optimal!',
+    puzzleSolvedMiss: 'Check ◎ Eval',
     scoreScopeSolo: 'Saved separately for Solo mode (virtual chips only).',
     scoreScopeMulti: 'Saved separately for Multiplayer mode (virtual chips only).',
     curtainTitle: 'Pass to {name}',
@@ -1454,16 +1480,17 @@ const RELEASE = 'v001';
     assistOff: '關閉',
     assistAll: '全員開放',
     assistSeat0: '僅 1 號位',
-    p2pCryptoNote: '零信任 Mental Poker（SRA 加密）：各方洗牌後逐張發牌，各家首張暗底牌僅自己可解、明牌公開，局後自動驗牌。AI 座位由房主端代算。',
+    p2pCryptoNote: '線上 P2P 採房主發牌並附本地 257-bit SRA 公平性驗證；觀戰端完全不顯示暗底牌，AI 座位由房主端透明代算。',
     createRoom: '開房',
     joinRoom: '加入',
     spectate: '觀戰',
     transportLabel: '連線方式',
     transportWebrtc: 'WebRTC（PeerJS 雲端信令）',
     transportLocal: '同瀏覽器雙分頁測試',
-    leaveToAi: '離開（交出金鑰由 AI 接手）',
+    leaveToAi: '離開（由 AI 接手）',
     disconnect: '關閉房間',
-    ruleVariants: '規則變體',
+    ruleVariants: '規則預設',
+    advancedRules: '進階規則與桌台設定',
     presetClassic: '台灣經典',
     presetNewYear: '過年搶莊',
     presetRotate: '輪流當莊',
@@ -1535,7 +1562,7 @@ const RELEASE = 'v001';
     helpVariants: '**規則變體與輪莊**：點 **☰ 模式** 可調整 **1～2 副牌靴**、**平點歸莊（吃平）或退本**、**智慧 / ≥7.5 / ≥8.0 莊家補牌**，以及 **固定莊 / 輪流當莊 / 贏家搶莊**！所有規則完整同步進牌譜、連結與 P2P。',
     helpUndo: '**悔棋規則**：單人打電腦時 **↶ 悔棋 │ ↷ 前進** 隨時無條件同意；真人之間（同機 / P2P）採請求→同意或拒絕。',
     helpEval: '**◎ 評估與 4×13 記牌**：精確 **有限牌靴整數 DP** 僅依公開明牌＋自身底牌計算要牌與停牌 EV、**爆牌率 %**、**10.5 / 過五關機率 %**。**4×13 矩陣** 特別高亮剩餘 **J/Q/K 半點牌（金色）** 與 **A/2/3 小牌（綠色）**。',
-    helpCrypto: '**線上 P2P 與 SRA 加密**：4 碼房號＋QR 掃碼＋最多 8 人唯讀觀戰，採 **257-bit Mental Poker (SRA)** 加密逐張發牌，各家暗底牌僅自己解密、局後自動驗牌。房主代跑 AI 座位皆透明標示。',
+    helpCrypto: '**線上 P2P 與 SRA 公平性驗證**：4 碼房號＋QR 掃碼＋最多 8 人唯讀觀戰（完全不顯示暗底牌），由房主發牌並執行本地 **257-bit SRA** 證明驗證；房主代跑 AI 座位皆透明標示。',
     helpLeisure: '**純休閒零賭博定性**：純虛擬籌碼記分，歸零提供 **一鍵免費補碼**，零真錢、零儲值、零兌換、零賭博導流。',
     seatYou: '你',
     seatPlayer: '玩家',
@@ -1585,9 +1612,22 @@ const RELEASE = 'v001';
     roundHeadlineLose: '本局結算（{net}）',
     roundHeadlinePush: '平點退本',
     roundHeadlineDone: '本局結束',
-    cryptoOk: '✓ 已通過 SRA 加密驗牌',
+    cryptoOk: '✓ SRA 公平性驗證通過',
     cryptoFail: '⚠ 偵測到驗牌異常',
     hostAiBadge: '房主代跑 AI',
+    chipsUnit: '籌碼',
+    enableEvalNow: '立即開啟 ◎ 評估',
+    ruleTagDecks: '{n}副',
+    ruleTagTieBanker: '吃平',
+    ruleTagTiePush: '退本',
+    ruleTagFive: '五關×{m}',
+    ruleTagRotate: '輪莊',
+    ruleTagWinner: '搶莊',
+    ioHostOnly: '僅房主端可匯出完整牌譜。',
+    puzzleNext: '下一題',
+    puzzleChallenge: '考朋友',
+    puzzleSolvedOk: '✓ 最佳解',
+    puzzleSolvedMiss: '看 ◎ 評估',
     scoreScopeSolo: '單人戰績獨立保存（純虛擬籌碼）。',
     scoreScopeMulti: '多人戰績獨立保存（純虛擬籌碼）。',
     curtainTitle: '請交給 {name}',
@@ -1709,16 +1749,17 @@ const RELEASE = 'v001';
     assistOff: '关闭',
     assistAll: '全员开放',
     assistSeat0: '仅 1 号位',
-    p2pCryptoNote: '零信任 Mental Poker（SRA 加密）：各方洗牌后逐张发牌，各家首张暗底牌仅自己可解、明牌公开，局后自动验牌。AI 座位由房主端代算。',
+    p2pCryptoNote: '在线 P2P 采房主发牌并附本地 257-bit SRA 公平性验证；观战端完全不显示暗底牌，AI 座位由房主端透明代算。',
     createRoom: '开房',
     joinRoom: '加入',
     spectate: '观战',
     transportLabel: '连接方式',
     transportWebrtc: 'WebRTC（PeerJS 云端信令）',
     transportLocal: '同浏览器双标签测试',
-    leaveToAi: '离开（交出密钥由 AI 接手）',
+    leaveToAi: '离开（由 AI 接手）',
     disconnect: '关闭房间',
-    ruleVariants: '规则变体',
+    ruleVariants: '规则预设',
+    advancedRules: '进阶规则与桌台设置',
     presetClassic: '台湾经典',
     presetNewYear: '过年抢庄',
     presetRotate: '轮流当庄',
@@ -1790,7 +1831,7 @@ const RELEASE = 'v001';
     helpVariants: '**规则变体与轮庄**：点 **☰ 模式** 可调整 **1～2 副牌靴**、**平点归庄（吃平）或退本**、**智能 / ≥7.5 / ≥8.0 庄家补牌**，以及 **固定庄 / 轮流当庄 / 赢家抢庄**！',
     helpUndo: '**悔棋规则**：单人打电脑时 **↶ 悔棋 │ ↷ 前进** 随时无条件同意；真人之间（同机 / P2P）采请求→同意或拒绝。',
     helpEval: '**◎ 评估与 4×13 记牌**：精确 **有限牌靴整数 DP** 仅依公开明牌＋自身底牌计算要牌与停牌 EV、**爆牌率 %**、**10.5 / 过五关概率 %**。',
-    helpCrypto: '**在线 P2P 与 SRA 加密**：4 位房号＋QR 扫码＋最多 8 人只读观战，采 **257-bit Mental Poker (SRA)** 加密逐张发牌，局后自动验牌。',
+    helpCrypto: '**在线 P2P 与 SRA 公平性验证**：4 位房号＋QR 扫码＋最多 8 人只读观战（不显示暗底牌），由房主发牌并执行本地 **257-bit SRA** 证明验证。',
     helpLeisure: '**纯休闲零赌博定性**：纯虚拟筹码记分，归零提供 **一键免费补码**，零真钱、零充值、零兑换、零赌博导流。',
     seatYou: '你',
     seatPlayer: '玩家',
@@ -1822,9 +1863,22 @@ const RELEASE = 'v001';
     outBanker: '庄家',
     curtainTitle: '请交给 {name}',
     curtainDesc: '请勿偷看暗底牌；确定由 {name} 持机后再点击掀牌。',
-    cryptoOk: '✓ 已通过 SRA 加密验牌',
+    cryptoOk: '✓ SRA 公平性验证通过',
     cryptoFail: '⚠ 检测到验牌异常',
     hostAiBadge: '房主代跑 AI',
+    chipsUnit: '筹码',
+    enableEvalNow: '立即开启 ◎ 评估',
+    ruleTagDecks: '{n}副',
+    ruleTagTieBanker: '吃平',
+    ruleTagTiePush: '退本',
+    ruleTagFive: '五关×{m}',
+    ruleTagRotate: '轮庄',
+    ruleTagWinner: '抢庄',
+    ioHostOnly: '仅房主端可导出完整牌谱。',
+    puzzleNext: '下一题',
+    puzzleChallenge: '考朋友',
+    puzzleSolvedOk: '✓ 最佳解',
+    puzzleSolvedMiss: '看 ◎ 评估',
     scoreScopeSolo: '单人战绩独立保存（纯虚拟筹码）。',
     scoreScopeMulti: '多人战绩独立保存（纯虚拟筹码）。',
     toastCopied: '已复制！',
@@ -5097,9 +5151,10 @@ const RELEASE = 'v001';
     aiLevel: Math.max(1, Math.min(6, Number(saved.aiLevel) || 5)),
     mode: 'solo', // 'solo' | 'local' | 'p2p' | 'spectate' | 'puzzle'
     evalOn: false,
-    assistPolicy: 'all', // 'off' | 'all' | 'seat0'
+    assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'all', // 'off' | 'all' | 'seat0'
     activeTab: 'table',
     sideTab: 'tracker',
+    betSeat: 0,
     rules: Core.normalizeRules(saved.rules || Core.DEFAULT_RULES),
     seatsConfig: Array.isArray(saved.seatsConfig) ? saved.seatsConfig : [
       { isHuman: true, aiLevel: 5 },
@@ -5125,6 +5180,7 @@ const RELEASE = 'v001';
     pendingUndoReq: null,
     remoteState: null,
     puzzleChecked: false,
+    puzzleOutcome: null,
     draftMode: 'solo'
   };
 
@@ -5182,11 +5238,41 @@ const RELEASE = 'v001';
       felt: appState.felt,
       fourColor: appState.fourColor,
       aiLevel: appState.aiLevel,
+      assistPolicy: appState.assistPolicy,
       rules: appState.rules,
       seatsConfig: appState.seatsConfig,
       soloScores: appState.soloScores,
       multiScores: appState.multiScores
     });
+  }
+
+  function formatRuleShortTag(rules) {
+    const r = Core.normalizeRules(rules);
+    const parts = [
+      t('ruleTagDecks', { n: r.decks }),
+      r.tieRule === 'push' ? t('ruleTagTiePush') : t('ruleTagTieBanker'),
+      t('ruleTagFive', { m: r.fiveCardMult })
+    ];
+    if (r.bankerMode === 'rotate') parts.push(t('ruleTagRotate'));
+    else if (r.bankerMode === 'winner_takes') parts.push(t('ruleTagWinner'));
+    return parts.join(' · ');
+  }
+
+  function getBetTargetSeat(vs) {
+    if (!vs || !Array.isArray(vs.players) || !vs.players.length) return -1;
+    if (appState.mode === 'spectate') return -1;
+    if (appState.mode === 'p2p' && !appState.isHost) {
+      const me = vs.players[appState.mySeat];
+      return (me && !me.isBanker) ? me.index : -1;
+    }
+    const cur = vs.players[appState.betSeat];
+    if (cur && cur.isHuman && !cur.isBanker) return cur.index;
+    const first = vs.players.find(p => p.isHuman && !p.isBanker);
+    if (first) {
+      appState.betSeat = first.index;
+      return first.index;
+    }
+    return -1;
   }
 
   function isMultiplayer() {
@@ -5292,14 +5378,10 @@ const RELEASE = 'v001';
 
   function applyAppearance() {
     document.documentElement.dataset.felt = appState.felt;
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      const node = el(id);
-      if (node) node.value = appState.felt;
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      const node = el(id);
-      if (node) node.checked = appState.fourColor;
-    }
+    const feltNode = el('helpFeltSelect');
+    if (feltNode) feltNode.value = appState.felt;
+    const fourNode = el('helpFourColor');
+    if (fourNode) fourNode.checked = appState.fourColor;
   }
 
   function populateSelectors() {
@@ -5392,6 +5474,7 @@ const RELEASE = 'v001';
     appState.curtainClearedKey = '';
     appState.curtainSeat = null;
     appState.puzzleChecked = false;
+    appState.puzzleOutcome = null;
     appState.remoteState = null;
 
     if (o.autoDeal !== false) {
@@ -5412,6 +5495,7 @@ const RELEASE = 'v001';
     appState.resultDismissedRound = -1;
     appState.curtainClearedKey = '';
     appState.puzzleChecked = false;
+    appState.puzzleOutcome = null;
 
     const res = Core.dealRound(g, { autoRebuy: false, skipUndo: false });
     if (!res.ok) {
@@ -5464,7 +5548,9 @@ const RELEASE = 'v001';
       const pz = Core.PUZZLES.find(p => p.id === g.puzzleId);
       if (pz) {
         appState.puzzleChecked = true;
-        showToast(action === pz.bestAction ? t('toastPuzzleRight') : t('toastPuzzleWrong'));
+        const ok = action === pz.bestAction;
+        appState.puzzleOutcome = ok ? 'right' : 'wrong';
+        showToast(ok ? t('toastPuzzleRight') : t('toastPuzzleWrong'));
       }
     }
 
@@ -5583,42 +5669,78 @@ const RELEASE = 'v001';
     if (!vs) return;
 
     const betBox = el('betControls');
+    const betSeatSwitch = el('betSeatSwitch');
     const playBox = el('playControls');
     const hitBtn = el('hitBtn');
     const standBtn = el('standBtn');
     const rebuyBtn = el('rebuyBtn');
     const summary = el('selfSummary');
 
-    const hero = vs.players[0];
+    const isBetPhase = vs.phase === 'betting' || vs.phase === 'resolved';
+    const betSeatIdx = getBetTargetSeat(vs);
+    const viewer = getViewerSeat();
+    const displaySeatIdx = isBetPhase && betSeatIdx >= 0
+      ? betSeatIdx
+      : (viewer !== null && vs.players[viewer] ? viewer : 0);
+    const hero = vs.players[displaySeatIdx] || vs.players[0];
+
     if (summary && hero) {
       const roleTxt = hero.isBanker ? t('bankerTag') : seatDisplayName(hero);
       const ptsTxt = hero.eval ? (hero.eval.pointsText + ' / 10.5') : '—';
       summary.textContent = roleTxt + ' · ' + ptsTxt + ' · ';
       const strong = document.createElement('strong');
-      strong.textContent = hero.chips + ' ' + t('casualNotice').replace(/^[^0-9A-Za-z\u4e00-\u9fff]*/, '').slice(0, 0) + 'pts';
+      strong.textContent = hero.chips + ' ' + t('chipsUnit');
       summary.appendChild(strong);
     }
 
-    const canRebuy = Boolean(hero && hero.chips < vs.rules.minBet && (vs.phase === 'betting' || vs.phase === 'resolved'));
+    const betSeatPlayer = betSeatIdx >= 0 ? vs.players[betSeatIdx] : null;
+    const canRebuy = Boolean(betSeatPlayer && betSeatPlayer.chips < vs.rules.minBet && isBetPhase);
     if (rebuyBtn) rebuyBtn.hidden = !canRebuy;
 
-    const isBetPhase = vs.phase === 'betting' || vs.phase === 'resolved';
     if (betBox) betBox.hidden = !isBetPhase;
     if (playBox) playBox.hidden = isBetPhase;
 
     if (isBetPhase) {
+      if (betSeatSwitch) {
+        const bettableHumans = (appState.mode === 'p2p' && !appState.isHost)
+          ? []
+          : vs.players.filter(p => p.isHuman && !p.isBanker);
+        if (bettableHumans.length > 1) {
+          betSeatSwitch.hidden = false;
+          betSeatSwitch.replaceChildren();
+          for (const p of bettableHumans) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'seat-switch-btn' + (p.index === betSeatIdx ? ' active' : '');
+            btn.textContent = seatDisplayName(p) + ' (' + p.pendingBet + ')';
+            btn.onclick = () => {
+              appState.betSeat = p.index;
+              renderActionButtons(vs);
+            };
+            betSeatSwitch.appendChild(btn);
+          }
+        } else {
+          betSeatSwitch.hidden = true;
+        }
+      }
       const betIn = el('betInput');
-      if (betIn && hero) {
+      const canEditBet = Boolean(betSeatPlayer && appState.mode !== 'spectate');
+      if (betIn && betSeatPlayer) {
         betIn.min = String(vs.rules.minBet);
-        betIn.max = String(Math.max(vs.rules.minBet, Math.min(vs.rules.maxBet, hero.chips || vs.rules.maxBet)));
-        betIn.value = String(hero.pendingBet || vs.rules.defaultBet);
+        betIn.max = String(Math.max(vs.rules.minBet, Math.min(vs.rules.maxBet, betSeatPlayer.chips || vs.rules.maxBet)));
+        betIn.value = String(betSeatPlayer.pendingBet || vs.rules.defaultBet);
+        betIn.disabled = !canEditBet;
+      } else if (betIn) {
+        betIn.disabled = true;
+      }
+      for (const btn of document.querySelectorAll('#betControls .chip-btn')) {
+        btn.disabled = !canEditBet;
       }
       const dealBtn = el('dealBtn');
       if (dealBtn) dealBtn.disabled = appState.mode === 'spectate' || (appState.mode === 'p2p' && !appState.isHost);
       return;
     }
 
-    const viewer = getViewerSeat();
     const myTurn =
       (appState.mode === 'spectate') ? false :
       (vs.phase === 'playing' && (
@@ -5666,7 +5788,7 @@ const RELEASE = 'v001';
         appState.mode === 'local' ? t('modeLocal') : t('modeSolo');
     }
 
-    el('ruleTag').textContent = Core.rulesSummaryTag(vs.rules);
+    el('ruleTag').textContent = formatRuleShortTag(vs.rules);
     el('roundTag').textContent = '#' + vs.roundNo;
     el('shoeBadge').textContent = vs.shoeStats.remainingCards + '/' + vs.shoeStats.totalCards;
     el('halfMiniBadge').textContent = 'J/Q/K: ' + vs.shoeStats.halfCardsRem;
@@ -5712,8 +5834,6 @@ const RELEASE = 'v001';
     }
     const dTotal = el('dealerTotalPill');
     const dCount = el('dealerCountPill');
-    const dFill = el('dealerMeterFill');
-    const dEval = vs.dealer.eval || (vs.dealer.visibleCards && vs.dealer.visibleCards.length ? vs.dealer.publicEval : null);
     if (dTotal) {
       dTotal.className = 'total-pill';
       if (vs.dealer.eval) {
@@ -5730,11 +5850,6 @@ const RELEASE = 'v001';
     if (dCount) {
       dCount.textContent = vs.dealer.cardCount + '/5';
       dCount.classList.toggle('five', vs.dealer.cardCount >= 5);
-    }
-    if (dFill) {
-      const hp = vs.dealer.eval ? vs.dealer.eval.halfPoints : (dEval ? dEval.halfPoints : 0);
-      dFill.style.width = Math.min(100, Math.round((hp / 21) * 100)) + '%';
-      dFill.className = 'progress-fill' + (hp > 21 ? ' bust' : hp >= 15 ? ' warn' : '');
     }
 
     // Center turn banner
@@ -5765,6 +5880,16 @@ const RELEASE = 'v001';
         pzBanner.hidden = false;
         el('puzzleTitle').textContent = t(pz.titleKey);
         el('puzzleDesc').textContent = t(pz.descKey);
+        const resTag = el('puzzleResultTag');
+        if (resTag) {
+          if (appState.puzzleOutcome === 'right' || appState.puzzleOutcome === 'wrong') {
+            resTag.hidden = false;
+            resTag.className = 'puzzle-result-tag' + (appState.puzzleOutcome === 'wrong' ? ' wrong' : '');
+            resTag.textContent = appState.puzzleOutcome === 'right' ? t('puzzleSolvedOk') : t('puzzleSolvedMiss');
+          } else {
+            resTag.hidden = true;
+          }
+        }
       } else {
         pzBanner.hidden = true;
       }
@@ -5774,6 +5899,7 @@ const RELEASE = 'v001';
     const arc = el('seatsArc');
     if (arc) {
       const compact = vs.players.length >= 3;
+      arc.classList.toggle('multi-seats', compact);
       arc.innerHTML = vs.players.map(p => {
         const isAct = (vs.phase === 'playing' && vs.activeSeat === p.index) ||
                       (vs.phase === 'banker_turn' && vs.bankerSeat === p.index);
@@ -5792,9 +5918,6 @@ const RELEASE = 'v001';
         ).join('');
 
         const ev = (!maskedAll && p.eval) ? p.eval : null;
-        const hp = ev ? ev.halfPoints : 0;
-        const fillPct = Math.min(100, Math.round((hp / 21) * 100));
-        const fillCls = 'progress-fill' + (hp > 21 ? ' bust' : hp >= 15 ? ' warn' : '');
 
         let pipsHtml = '';
         for (let i = 0; i < 5; i++) {
@@ -5824,7 +5947,6 @@ const RELEASE = 'v001';
           '<span class="seat-chips">' + p.chips + '</span>' +
           '</div>' +
           '<div class="hand-cards">' + cardsHtml + '</div>' +
-          '<div class="progress-meter"><div class="' + fillCls + '" style="width:' + fillPct + '%"></div><span class="meter-mark mark-75"></span></div>' +
           '<div class="card-pips" aria-hidden="true">' + pipsHtml + '</div>' +
           '<div class="hand-meta">' + ptsBadge + '<span class="count-pill' + (p.cardCount >= 5 ? ' five' : '') + '">' + p.cardCount + '/5</span>' + betBadge + outBadge + '</div>' +
           '</div>';
@@ -5982,7 +6104,23 @@ const RELEASE = 'v001';
     tag.classList.toggle('on', appState.evalOn);
 
     if (!appState.evalOn || curtainActive) {
-      body.innerHTML = '<p class="eval-empty">' + escapeHtml(curtainActive ? t('trackerMasked') : t('evalPrompt')) + '</p>';
+      if (curtainActive) {
+        body.innerHTML = '<p class="eval-empty">' + escapeHtml(t('trackerMasked')) + '</p>';
+      } else {
+        body.replaceChildren();
+        const p = document.createElement('p');
+        p.className = 'eval-empty';
+        p.textContent = t('evalPrompt');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'act-btn primary eval-enable-btn';
+        btn.textContent = t('enableEvalNow');
+        btn.onclick = () => {
+          appState.evalOn = true;
+          renderAll();
+        };
+        body.append(p, btn);
+      }
       return;
     }
 
@@ -6039,16 +6177,19 @@ const RELEASE = 'v001';
   function renderActionLog() {
     const logEl = el('actionLog');
     const g = appState.game;
-    if (!logEl || !g) return;
+    const remote = appState.remoteState;
+    const logList = (remote && Array.isArray(remote.log)) ? remote.log : (g && Array.isArray(g.log) ? g.log : null);
+    const players = (remote && Array.isArray(remote.players)) ? remote.players : (g && Array.isArray(g.players) ? g.players : []);
+    if (!logEl || !logList) return;
     const frag = document.createDocumentFragment();
-    for (const entry of g.log) {
+    for (const entry of logList) {
       const li = document.createElement('li');
       if (entry.kind === 'round_start') {
         li.className = 'log-round';
-        const bName = entry.bankerSeat >= 0 ? seatDisplayName(g.players[entry.bankerSeat]) : t('bankerLabel');
+        const bName = entry.bankerSeat >= 0 ? seatDisplayName(players[entry.bankerSeat]) : t('bankerLabel');
         li.textContent = t('logRoundStart', { n: entry.roundNo, banker: bName });
       } else if (entry.kind === 'action') {
-        const name = seatDisplayName(g.players[entry.seat]);
+        const name = seatDisplayName(players[entry.seat]);
         if (entry.action === 'hit') li.textContent = t('logHit', { name, card: Core.cardText(entry.card), pts: Core.fmtHalf(entry.halfPoints) });
         else li.textContent = t('logStand', { name, pts: Core.fmtHalf(entry.halfPoints) });
       } else if (entry.kind === 'banker_hit') {
@@ -6060,7 +6201,7 @@ const RELEASE = 'v001';
       } else if (entry.kind === 'shuffle') {
         li.textContent = t('logShuffle', { n: entry.shoeCount });
       } else if (entry.kind === 'rebuy') {
-        li.textContent = t('logRebuy', { name: seatDisplayName(g.players[entry.seat]), amt: entry.amount });
+        li.textContent = t('logRebuy', { name: seatDisplayName(players[entry.seat]), amt: entry.amount });
       } else {
         continue;
       }
@@ -6190,6 +6331,7 @@ const RELEASE = 'v001';
     appState.rules = Object.assign({}, g.rules);
     appState.resultDismissedRound = -1;
     appState.puzzleChecked = false;
+    appState.puzzleOutcome = null;
     setTab('table');
     renderAll();
     const pz = Core.PUZZLES.find(p => p.id === puzzleId);
@@ -6200,8 +6342,9 @@ const RELEASE = 'v001';
   function openIoDialog() {
     const ta = el('ioTextarea');
     const st = el('ioStatus');
-    if (ta && appState.game) ta.value = Core.exportRecord(appState.game);
-    if (st) st.textContent = '';
+    const isRemoteOnly = !appState.isHost && (appState.mode === 'p2p' || appState.mode === 'spectate');
+    if (ta) ta.value = (!isRemoteOnly && appState.game) ? Core.exportRecord(appState.game) : '';
+    if (st) st.textContent = isRemoteOnly ? t('ioHostOnly') : '';
     el('ioDialog').showModal();
   }
 
@@ -6255,7 +6398,6 @@ const RELEASE = 'v001';
     el('rFiveCourt').checked = appState.rules.fiveCourt;
     el('rKingTenHalf').checked = appState.rules.kingTenHalf;
     el('rBankerSpecialMult').checked = appState.rules.bankerSpecialMult;
-    el('rDealerInstant').checked = appState.rules.dealerNaturalInstant;
     renderSeatConfigRows();
   }
 
@@ -6293,12 +6435,11 @@ const RELEASE = 'v001';
     }
   }
 
-  function applyModeDialog() {
-    const mode = appState.draftMode;
+  function readRulesFromModeDialog(mode) {
     const bankerMode = el('rBankerMode').value;
     let playerCount = Number(el('rPlayerCount').value) || 1;
     if (bankerMode !== 'fixed' && playerCount < 2) playerCount = 2;
-    if (mode === 'local' && playerCount < 2) playerCount = 2;
+    if ((mode === 'local' || mode === 'p2p') && playerCount < 2) playerCount = 2;
 
     const newRules = Core.normalizeRules({
       decks: Number(el('rDecks').value),
@@ -6309,9 +6450,8 @@ const RELEASE = 'v001';
       fiveCourt: el('rFiveCourt').checked,
       kingTenHalf: el('rKingTenHalf').checked,
       bankerSpecialMult: el('rBankerSpecialMult').checked,
-      dealerNaturalInstant: el('rDealerInstant').checked,
       playerCount,
-      allFaceUp: el('rAllFaceUp').checked
+      allFaceUp: mode === 'p2p' ? false : el('rAllFaceUp').checked
     });
 
     appState.assistPolicy = el('assistPolicySelect').value;
@@ -6332,9 +6472,27 @@ const RELEASE = 'v001';
       }
     }
     persistPrefs();
+    return newRules;
+  }
+
+  function applyModeDialog() {
+    const mode = appState.draftMode;
+    const newRules = readRulesFromModeDialog(mode);
     el('modeDialog').close();
     if (mode === 'p2p') {
-      renderAll();
+      const joinCode = P2P ? P2P.normalizeRoomCode(el('joinRoomInput').value) : '';
+      if (!appState.transport) {
+        if (joinCode.length === 4) {
+          startP2P({ isHost: false, roomCode: joinCode, role: 'player' });
+        } else {
+          startP2P({ isHost: true, role: 'player' });
+        }
+      } else if (appState.isHost) {
+        startNewGame({ mode: 'p2p', rules: newRules });
+        runP2pCryptoSealAndSync();
+      } else {
+        renderAll();
+      }
       return;
     }
     startNewGame({ mode, rules: newRules });
@@ -6389,6 +6547,7 @@ const RELEASE = 'v001';
       activeSeat: vs.activeSeat,
       legalActions: Array.isArray(vs.legalActions) ? vs.legalActions : [],
       players: Array.isArray(vs.players) ? vs.players : [],
+      log: Array.isArray(g.log) ? g.log.slice(-80) : [],
       puzzleId: vs.puzzleId,
       cryptoVerified: vs.cryptoVerified
     };
@@ -6488,21 +6647,46 @@ const RELEASE = 'v001';
         broadcastP2pState();
         renderAll();
       },
-      onMessage: (msg) => {
+      onMessage: (msg, fromPeerId) => {
         if (!msg) return;
-        if (isHost && msg.type === 'tnh_action' && msg.action) {
-          if (appState.game && appState.game.phase === 'playing') {
-            Core.applyAction(appState.game, msg.action, { skipUndo: true });
-            broadcastP2pState();
-            renderAll();
-            scheduleAiIfNeeded();
+        if (isHost && appState.game) {
+          const peerIdx = fromPeerId ? appState.p2pPeers.indexOf(fromPeerId) : -1;
+          const peerSeat = peerIdx >= 0 ? Math.min(peerIdx + 1, appState.game.players.length - 1) : Number(msg.seat);
+          if (msg.type === 'tnh_action' && msg.action) {
+            const g = appState.game;
+            if (g.phase === 'playing' || g.phase === 'banker_turn') {
+              const expectedSeat = g.phase === 'banker_turn' ? g.bankerSeat : g.activeSeat;
+              if (peerSeat === expectedSeat) {
+                const prevPhase = g.phase;
+                const res = Core.applyAction(g, msg.action, { skipUndo: true });
+                if (res.ok) {
+                  if (prevPhase !== 'resolved' && g.phase === 'resolved') {
+                    recordSettlementToPersistentScores();
+                  }
+                  broadcastP2pState();
+                  renderAll();
+                  scheduleAiIfNeeded();
+                }
+              }
+            }
+          } else if (msg.type === 'tnh_bet' && Number.isFinite(Number(msg.amount))) {
+            if (peerSeat >= 1 && Core.setBet(appState.game, peerSeat, Number(msg.amount))) {
+              broadcastP2pState();
+              renderAll();
+            }
+          } else if (msg.type === 'tnh_rebuy') {
+            if (peerSeat >= 1 && Core.freeRebuy(appState.game, peerSeat, appState.game.rules.startChips)) {
+              broadcastP2pState();
+              renderAll();
+            }
           }
         } else if (!isHost && msg.type === 'tnh_state' && msg.state) {
           if (msg.assignedSeat !== undefined) appState.mySeat = Number(msg.assignedSeat) || 1;
           appState.remoteState = Object.assign({}, msg.state, {
             players: Array.isArray(msg.state.players) ? msg.state.players : [],
             seenCards: Array.isArray(msg.state.seenCards) ? msg.state.seenCards : [],
-            legalActions: Array.isArray(msg.state.legalActions) ? msg.state.legalActions : []
+            legalActions: Array.isArray(msg.state.legalActions) ? msg.state.legalActions : [],
+            log: Array.isArray(msg.state.log) ? msg.state.log : []
           });
           if (!appState.game) {
             appState.game = Core.createGame({ rules: msg.state.rules });
@@ -6563,63 +6747,92 @@ const RELEASE = 'v001';
       renderAll();
     });
 
-    // Appearance selectors (Mode dialog & Help dialog synced)
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      const node = el(id);
-      if (node) node.addEventListener('change', ev => {
-        appState.felt = ev.target.value;
-        persistPrefs();
-        applyAppearance();
-      });
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      const node = el(id);
-      if (node) node.addEventListener('change', ev => {
-        appState.fourColor = Boolean(ev.target.checked);
-        persistPrefs();
-        renderAll();
-      });
+    // Appearance selectors (unified in Help dialog)
+    const helpFelt = el('helpFeltSelect');
+    if (helpFelt) helpFelt.addEventListener('change', ev => {
+      appState.felt = ev.target.value;
+      persistPrefs();
+      applyAppearance();
+    });
+    const helpFour = el('helpFourColor');
+    if (helpFour) helpFour.addEventListener('change', ev => {
+      appState.fourColor = Boolean(ev.target.checked);
+      persistPrefs();
+      renderAll();
+    });
+
+    function applySeatBet(amount) {
+      const g = appState.game;
+      const vs = appState.remoteState || (g ? Core.getVisibleState(g, getViewerSeat(), { fairStrict: false }) : null);
+      if (!vs) return;
+      const seatIdx = getBetTargetSeat(vs);
+      if (seatIdx < 0) return;
+      if (appState.mode === 'p2p' && !appState.isHost) {
+        if (appState.transport) {
+          appState.transport.sendTo(appState.transport.hostPeerId, {
+            type: 'tnh_bet',
+            seat: seatIdx,
+            amount: Number(amount) || vs.rules.defaultBet
+          });
+        }
+        return;
+      }
+      if (g && Core.setBet(g, seatIdx, Number(amount) || g.rules.defaultBet)) {
+        el('betInput').value = String(g.players[seatIdx].pendingBet);
+        renderActionButtons(Core.getVisibleState(g, getViewerSeat(), { fairStrict: false }));
+      }
     }
 
     // Core table actions
     el('hitBtn').addEventListener('click', () => handlePlayerMove('hit'));
     el('standBtn').addEventListener('click', () => handlePlayerMove('stand'));
+    el('betInput').addEventListener('change', () => applySeatBet(el('betInput').value));
     el('dealBtn').addEventListener('click', () => {
-      const g = appState.game;
       const inBet = el('betInput');
-      if (g && inBet) Core.setBet(g, 0, Number(inBet.value) || g.rules.defaultBet);
+      if (inBet) applySeatBet(inBet.value);
       dealNextRound();
     });
     el('rebuyBtn').addEventListener('click', () => {
       const g = appState.game;
+      const vs = appState.remoteState || (g ? Core.getVisibleState(g, getViewerSeat(), { fairStrict: false }) : null);
+      if (!vs) return;
+      const seatIdx = getBetTargetSeat(vs);
+      if (seatIdx < 0) return;
+      if (appState.mode === 'p2p' && !appState.isHost) {
+        if (appState.transport) {
+          appState.transport.sendTo(appState.transport.hostPeerId, { type: 'tnh_rebuy', seat: seatIdx });
+        }
+        return;
+      }
       if (!g) return;
-      Core.freeRebuy(g, 0, g.rules.startChips);
-      persistPrefs();
-      showToast(t('toastRebuy'));
-      renderAll();
+      if (Core.freeRebuy(g, seatIdx, g.rules.startChips)) {
+        persistPrefs();
+        showToast(t('toastRebuy'));
+        renderAll();
+      }
     });
 
     for (const btn of document.querySelectorAll('.chip-btn[data-chip]')) {
       btn.addEventListener('click', () => {
-        const g = appState.game;
-        if (!g) return;
         const add = Number(btn.dataset.chip) || 10;
         const cur = Number(el('betInput').value) || 0;
-        Core.setBet(g, 0, cur + add);
-        el('betInput').value = String(g.players[0].pendingBet);
+        applySeatBet(cur + add);
       });
     }
     el('chipMaxBtn').addEventListener('click', () => {
       const g = appState.game;
-      if (!g) return;
-      Core.setBet(g, 0, Math.min(g.rules.maxBet, g.players[0].chips));
-      el('betInput').value = String(g.players[0].pendingBet);
+      const vs = appState.remoteState || (g ? Core.getVisibleState(g, getViewerSeat(), { fairStrict: false }) : null);
+      if (!vs) return;
+      const seatIdx = getBetTargetSeat(vs);
+      const seat = seatIdx >= 0 ? vs.players[seatIdx] : null;
+      if (!seat) return;
+      applySeatBet(Math.min(vs.rules.maxBet, seat.chips));
     });
     el('chipClearBtn').addEventListener('click', () => {
       const g = appState.game;
-      if (!g) return;
-      Core.setBet(g, 0, g.rules.minBet);
-      el('betInput').value = String(g.players[0].pendingBet);
+      const vs = appState.remoteState || (g ? Core.getVisibleState(g, getViewerSeat(), { fairStrict: false }) : null);
+      if (!vs) return;
+      applySeatBet(vs.rules.minBet);
     });
 
     // Toolbar
@@ -6728,7 +6941,6 @@ const RELEASE = 'v001';
         el('rFiveCourt').checked = preset.fiveCourt;
         el('rKingTenHalf').checked = preset.kingTenHalf;
         el('rBankerSpecialMult').checked = preset.bankerSpecialMult;
-        el('rDealerInstant').checked = preset.dealerNaturalInstant;
         if (preset.bankerMode !== 'fixed' && Number(el('rPlayerCount').value) < 2) {
           el('rPlayerCount').value = '2';
           renderSeatConfigRows();
@@ -6739,6 +6951,7 @@ const RELEASE = 'v001';
 
     // P2P Lobby buttons
     el('createRoomBtn').addEventListener('click', () => {
+      readRulesFromModeDialog('p2p');
       el('modeDialog').close();
       startP2P({ isHost: true, role: 'player' });
     });
@@ -6794,6 +7007,23 @@ const RELEASE = 'v001';
         ? Core.PUZZLES.find(p => p.id === appState.game.puzzleId) : null;
       if (pz) showToast(t(pz.hintKey));
     });
+    const pzNext = el('puzzleNextBtn');
+    if (pzNext) pzNext.addEventListener('click', () => {
+      const curId = appState.game && appState.game.puzzleId;
+      const idx = Core.PUZZLES.findIndex(p => p.id === curId);
+      const nextPz = Core.PUZZLES[(idx + 1) % Core.PUZZLES.length];
+      if (nextPz) loadPuzzle(nextPz.id);
+    });
+    const pzShare = el('puzzleShareBtn');
+    if (pzShare) pzShare.addEventListener('click', () => {
+      const curId = appState.game && appState.game.puzzleId;
+      if (!curId) return;
+      const u = new URL(location.href);
+      u.search = '';
+      u.searchParams.set('lang', appState.lang);
+      u.hash = 'puzzle=' + encodeURIComponent(curId);
+      openShareDialog(u.toString());
+    });
 
     // Share & Help
     el('shareBtn').addEventListener('click', () => openShareDialog());
@@ -6808,13 +7038,46 @@ const RELEASE = 'v001';
     });
     el('help').addEventListener('click', () => el('helpDialog').showModal());
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts (Desktop flow: H=Hit, S=Stand, Enter/Space=Deal, Z=Undo, ?=Help, Esc=Close)
     document.addEventListener('keydown', ev => {
       if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
+      if (ev.key === 'Escape') {
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        return;
+      }
+      if (document.querySelector('dialog[open]')) return;
+      if (el('passCurtain') && !el('passCurtain').hidden) return;
       if (ev.key === '?' && !ev.ctrlKey && !ev.metaKey) {
         el('helpDialog').showModal();
-      } else if (ev.key === 'Escape') {
-        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        return;
+      }
+      if (ev.altKey) return;
+      const k = ev.key.toLowerCase();
+      if (k === 'h' && !ev.ctrlKey && !ev.metaKey) {
+        const hitBtn = el('hitBtn');
+        if (hitBtn && !hitBtn.disabled && !el('playControls').hidden) {
+          ev.preventDefault();
+          handlePlayerMove('hit');
+        }
+      } else if (k === 's' && !ev.ctrlKey && !ev.metaKey) {
+        const standBtn = el('standBtn');
+        if (standBtn && !standBtn.disabled && !el('playControls').hidden) {
+          ev.preventDefault();
+          handlePlayerMove('stand');
+        }
+      } else if (k === 'z' && (!ev.ctrlKey || ev.ctrlKey)) {
+        const undoBtn = el('undoBtn');
+        if (undoBtn && !undoBtn.disabled) {
+          ev.preventDefault();
+          requestUndo();
+        }
+      } else if ((ev.key === 'Enter' || ev.key === ' ') && !ev.ctrlKey && !ev.metaKey) {
+        if (ev.target && ev.target.tagName === 'BUTTON') return;
+        const dealBtn = el('dealBtn');
+        if (dealBtn && !dealBtn.disabled && !el('betControls').hidden) {
+          ev.preventDefault();
+          dealBtn.click();
+        }
       }
     });
 

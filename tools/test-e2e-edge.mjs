@@ -236,6 +236,22 @@ try {
   await wait(200);
   const mOv0 = await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`);
   assert.ok(mOv0 <= 0, `Mobile table overflow: ${mOv0}px`);
+  const mobFixCheck = await mob.client.eval(`(() => {
+    const modeR = document.getElementById('modeBtn').getBoundingClientRect();
+    const undoR = document.getElementById('undoBtn').getBoundingClientRect();
+    const pzNext = document.getElementById('puzzleNextBtn').getBoundingClientRect();
+    const pzShare = document.getElementById('puzzleShareBtn').getBoundingClientRect();
+    return {
+      modeVisible: modeR.width > 0 && modeR.height >= 40,
+      undoVisible: undoR.width > 0 && undoR.height >= 40,
+      puzzleBtns: pzNext.width > 0 && pzShare.width > 0,
+      noFakeInstant: !document.getElementById('rDealerInstant')
+    };
+  })()`);
+  assert.equal(mobFixCheck.modeVisible, true, 'Mobile table must show visible #modeBtn');
+  assert.equal(mobFixCheck.undoVisible, true, 'Mobile table must show visible #undoBtn');
+  assert.equal(mobFixCheck.puzzleBtns, true, 'Puzzle banner must show Next and Challenge buttons');
+  assert.equal(mobFixCheck.noFakeInstant, true, 'Fake #rDealerInstant switch must be removed');
   assert.equal(await mob.client.eval(`document.querySelectorAll('.mobile-tabs .tab-btn').length`), 4);
   for (const tabId of ['tabTracker', 'tabRecord', 'tabEval', 'tabTable']) {
     await mob.client.eval(`document.getElementById('${tabId}').click()`);
@@ -281,6 +297,8 @@ try {
   assert.equal(p2pG.room, 'NH88');
   assert.equal(p2pH.cryptoVerified, true, 'Host P2P round must pass SRA proof verification');
   assert.equal(p2pG.cryptoVerified, true, 'Guest P2P state must reflect SRA verified status');
+  const guestLogCount = await guest.client.eval(`document.querySelectorAll('#actionLog li').length`);
+  assert.ok(guestLogCount >= 1, 'Guest P2P action log must sync from host');
 
   // ---- 6. Standalone offline.html (file://) smoke ----
   const offlineUrl = 'file:///' + join(rootDir, 'offline.html').replaceAll('\\', '/');

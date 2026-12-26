@@ -85,3 +85,24 @@ node tools/publish-app.mjs ten-and-half --sync --queue
 - **正式網址 / Pages**：[https://peterkuo.github.io/ten-and-half/](https://peterkuo.github.io/ten-and-half/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `7921b38015ef369ee48053a5b2842c093f3859d2`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## v002 修繕紀錄（2026-12-26，依 `docs/REVIEW.md` Top 3 與關鍵 Bug）
+- **手機與操作動線（Top 1）**：
+  - 將 `.side-toolbar`（`↶ 悔棋 │ ↷ 前進`、`◎ 評估`、`↺ 新一局`、`☰ 模式`）移至 `#paneTable` 頂端，手機「牌桌」分頁直接可見可按；4 席手機 `.seats-arc` 採 2×2 格狀排版。
+  - `#roundResult` 移入 `.tnh-arena` 中央區，結算時不再遮住底部 `#betControls` 籌碼與發牌鈕。
+  - 補齊 `.icon-btn`、`.chip-btn`、`.bet-num-input`、`.mobile-tabs .tab-btn` 與手機 `.tool-btn` 觸控高度至 `≥44px`；補上桌面鍵盤快捷鍵（`H` 要牌、`S` 停牌、`Enter`/`Space` 發牌、`Z` 悔棋）。
+- **假控件／P2P 斷鏈／多席下注清理（Top 2）**：
+  - 移除 `#modeDialog` 無效假開關 `#rDealerInstant`（`tenhalf-core.js` 維持規則欄向後相容）。
+  - 修正 P2P `onMessage` 支援 `phase === 'banker_turn'` 房客當莊操作、嚴格校驗發言座位、結算計入戰績、同步 `log` 至房客與觀戰端、支援房客個別改注 (`tnh_bet`) 與免費補碼 (`tnh_rebuy`)；修正 `#createRoomBtn` 先讀表單規則與 `applyModeDialog` 選 P2P 不再空轉；SRA 相關文案誠實對齊「房主發牌＋本地 257-bit SRA 公平性證明驗證」。
+  - 清除 `#selfSummary` 的 `.slice(0, 0) + 'pts'` 殘留碼；支援 Pass & Play 多位非莊家真人透過 `#betSeatSwitch` 個別調注與免費補碼；`assistPolicy` 納入持久化保存。
+- **80/20 減法與題庫閉環（Top 3）**：
+  - `#modeDialog` 主層保留模式／人數／3 大預設／開房入口，進階規則收進 `<details class="adv-rules-details">`，移除重複外觀選單（統一收在 `?` 說明對話框）；評估分頁未開時附「立即開啟 ◎ 評估」按鈕。
+  - `.table-meta-bar` 的 `#ruleTag` 改為在地化可讀短標籤，移除冗餘 `.progress-meter` 長條。
+  - `#puzzleBanner` 加上答題回饋標籤、`下一題` 與 `考朋友` 分享鈕。
+- **驗證結果（`v002`）**：
+  - `node tools/offline.mjs` 重建離線單檔通過
+  - `node --test tools/verify.mjs` 16/16 PASS
+  - `test-differential.mjs`、`test-properties.mjs`、`test-crypto-p2p.mjs` 全數 PASS
+  - `stability-lint.mjs ten-and-half --strict` 0 error(s), 0 warn(s) PASS
+  - `stability-smoke.mjs ten-and-half` 5/5 gates PASS
+  - `test-e2e-edge.mjs`（含新增手機工具列可見、題庫鈕、無假開關與 P2P 房客紀錄同步斷言）全綠 PASS（`errors=0`）

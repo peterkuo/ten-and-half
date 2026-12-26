@@ -14,7 +14,7 @@ A free, zero-dependency static Web App implementing Taiwan's classic Lunar New Y
 - **Human-Ceiling Finite-Shoe DP EV Engine (Lv.1–Lv.6)**: Exact 11-bucket finite-deck card-removal dynamic programming (`210` states) strictly calibrated via zero-variance Duplicate EV-Loss (`L6 = 0.00000`). Strictly zero-peek!
 - **Real-Time ◎ Evaluation & 4×13 Card Tracker**: Displays exact Hit vs Stand EV, next-card bust %, 10.5 / 5-Card odds, and highlights remaining `J/Q/K` half-point cards in gold and `A/2/3` small cards in green.
 - **10 Classic Strategy & Counting Puzzles**: Sharable deep links & QR codes, plus full `TENHALF-RECORD v1` export/download/paste-restore.
-- **Mental Poker SRA P2P**: 257-bit safe-prime commutative encryption (`mental-poker.js`, zero external CDN) with single-player hole card decryption, progressive public hits, and post-round proof verification.
+- **Online P2P & SRA Fairness Proof**: 4-char room code, QR `<svg>`, up to 8 read-only spectators (zero hole cards). The host deals and runs local 257-bit Mental Poker (SRA) proof verification (`mental-poker.js`, zero external CDN) each round; AI seats run transparently on the host device.
 - **18 Languages, 4 Table Felts, 4-Color Suits & Standalone Offline HTML**: Works completely offline via `offline.html` (`Ctrl+S` / `⌘S`; excludes online P2P).
 - **Pure Casual Entertainment**: Virtual chips only with one-click free rebuy at zero balance — zero real money, zero top-ups, zero gambling links.
 

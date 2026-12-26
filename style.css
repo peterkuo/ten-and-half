@@ -107,7 +107,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .level-select { min-width: 74px; }
 .lang-select { min-width: 114px; white-space: nowrap; }
 .icon-btn {
-  width: 36px; height: 36px; min-width: 36px; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
   font-weight: 700; cursor: pointer; padding: 0;
 }
@@ -119,7 +119,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr);
   gap: 10px; padding: 8px 10px 10px; overflow: hidden;
 }
-.pane-table { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.pane-table { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .table-felt {
   position: relative; flex: 1; min-height: 0;
   display: flex; flex-direction: column; justify-content: space-between;
@@ -145,6 +145,7 @@ html[data-felt="linen"] .host-ai-badge { color: #7a4b00; }
 
 /* Felt Arena */
 .tnh-arena {
+  position: relative;
   flex: 1; min-height: 0;
   display: flex; flex-direction: column; justify-content: space-between; align-items: center;
   border-radius: 18px 18px 96px 96px;
@@ -176,20 +177,6 @@ html[data-felt="linen"] .host-ai-badge { color: #7a4b00; }
 .dealer-cards .pcard-svg { width: 60px; height: 86px; margin-left: -14px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.34)); }
 .dealer-cards .pcard-svg:first-child { margin-left: 0; }
 
-/* 7.5 / 10.5 Half-Point Progress Meter */
-.progress-meter {
-  position: relative; width: 100%; height: 6px; border-radius: 999px;
-  background: rgba(0,0,0,0.28); overflow: hidden; border: 1px solid var(--felt-border);
-}
-.dealer-meter { max-width: 190px; }
-.progress-fill { height: 100%; background: #63c28d; transition: width 0.2s ease, background 0.2s ease; }
-.progress-fill.warn { background: var(--gold); }
-.progress-fill.bust { background: #d44d42; }
-.meter-mark {
-  position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.68);
-}
-.meter-mark.mark-75 { left: 71.4%; } /* 7.5 / 10.5 */
-
 .center-status { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 100%; flex-shrink: 0; }
 .turn-banner {
   font-size: 0.80rem; font-weight: 600; padding: 3px 12px; border-radius: 999px;
@@ -204,12 +191,19 @@ html[data-felt="linen"] .host-ai-badge { color: #7a4b00; }
 }
 
 .puzzle-banner {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 5px 10px; border-radius: 9px; background: var(--felt-chip); border: 1px solid var(--gold);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 10px; border-radius: 9px; background: var(--felt-chip); border: 1px solid var(--gold);
   font-size: 0.75rem; width: 100%; flex-shrink: 0;
 }
-.puzzle-text { display: flex; flex-direction: column; min-width: 0; }
+.puzzle-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 180px; }
+.puzzle-head-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.puzzle-result-tag {
+  font-size: 0.68rem; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+  background: #2d7a4f; color: #fff; white-space: nowrap;
+}
+.puzzle-result-tag.wrong { background: #b56c18; }
 .puzzle-text span { color: var(--felt-muted); font-size: 0.70rem; }
+.puzzle-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex-shrink: 0; }
 
 /* 1-4 Player Seats Arc */
 .seats-arc {
@@ -281,11 +275,19 @@ html[data-felt="linen"] .self-summary strong { color: #7a4b00; }
 .rebuy-btn { background: #e5b855 !important; color: #1f1b15 !important; border-color: #c29534 !important; font-weight: 700; }
 
 .bet-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bet-seat-switch { display: flex; gap: 4px; flex-wrap: wrap; width: 100%; }
+.seat-switch-btn {
+  min-height: 32px; padding: 2px 10px; border-radius: 999px;
+  border: 1px solid var(--felt-border); background: var(--felt-chip); color: var(--felt-muted);
+  font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.seat-switch-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(229, 184, 85, 0.16); }
+html[data-felt="linen"] .seat-switch-btn.active { color: #7a4b00; }
 .chip-rack { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 .chip-btn {
-  min-height: 36px; min-width: 46px; padding: 0 9px; border-radius: 999px;
+  min-height: 44px; min-width: 48px; padding: 0 10px; border-radius: 999px;
   border: 2px dashed rgba(246, 243, 235, 0.50); background: var(--felt-chip); color: var(--felt-ink);
-  font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer;
+  font-size: 0.79rem; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .chip-btn:hover { border-color: var(--gold); }
 .chip-btn.accent { border-style: solid; border-color: var(--gold); color: var(--gold); }
@@ -294,8 +296,8 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 .bet-confirm-row { display: flex; align-items: center; gap: 8px; }
 .bet-readout { display: flex; align-items: center; gap: 5px; font-size: 0.80rem; font-weight: 700; }
 .bet-num-input {
-  width: 78px; height: 36px; border-radius: 8px; border: 1px solid var(--felt-border);
-  background: var(--surface); color: var(--ink); padding: 0 7px; font-size: 0.84rem;
+  width: 80px; height: 44px; border-radius: 8px; border: 1px solid var(--felt-border);
+  background: var(--surface); color: var(--ink); padding: 0 7px; font-size: 0.86rem;
   font-weight: 700; font-variant-numeric: tabular-nums; text-align: right;
 }
 .deal-btn { min-width: 96px; }
@@ -331,7 +333,7 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 .undo-group .tool-btn { border: none; border-radius: 0; }
 .undo-sep { color: var(--line); font-size: 0.75rem; }
 .tool-btn {
-  min-height: 36px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px;
+  min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--surface); color: var(--ink); font-size: 0.79rem; font-weight: 600;
   cursor: pointer; white-space: nowrap;
 }
@@ -541,6 +543,16 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 .help-footer a { color: var(--accent); }
 .more-apps-link, .feedback-link { font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
 
+.adv-rules-details {
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg);
+}
+.adv-rules-details summary {
+  cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--accent);
+  list-style-position: inside; user-select: none; min-height: 28px; display: flex; align-items: center;
+}
+.adv-rules-details[open] summary { margin-bottom: 8px; }
+.eval-enable-btn { align-self: flex-start; min-height: 40px; }
+
 .mobile-tabs { display: none; }
 
 .app-toast {
@@ -552,18 +564,20 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 
 /* Mobile Responsive Full-Viewport + 4 Bottom Tabs (<= 959px) */
 @media (max-width: 959px) {
-  .topbar { padding: 4px 8px; gap: 4px; }
-  .brand-row { gap: 5px; }
-  .app-title { font-size: 0.94rem; }
+  .topbar { padding: 3px 6px; gap: 4px; }
+  .brand-row { gap: 4px; }
+  .app-title { font-size: 0.90rem; }
   .mode-badge { display: none; }
-  .version-tag { font-size: 0.66rem; }
-  .level-select { min-width: 60px; padding: 0 4px; font-size: 0.76rem; }
-  .lang-select { min-width: 7.4rem; padding: 0 4px; font-size: 0.76rem; }
-  .icon-btn { width: 34px; height: 34px; min-width: 34px; }
+  .version-tag { font-size: 0.64rem; }
+  .top-controls { gap: 4px; }
+  .ctrl-select { height: 38px; }
+  .level-select { min-width: 56px; padding: 0 3px; font-size: 0.74rem; }
+  .lang-select { min-width: 5.6rem; max-width: 6.8rem; padding: 0 3px; font-size: 0.74rem; }
+  .icon-btn { width: 44px; height: 44px; min-width: 44px; }
 
   .workspace { display: flex; flex-direction: column; padding: 4px 4px 2px; gap: 0; overflow: hidden; }
   .workspace[data-tab="table"] .pane-side { display: none; }
-  .workspace[data-tab="table"] .pane-table { flex: 1; display: flex; }
+  .workspace[data-tab="table"] .pane-table { flex: 1; display: flex; gap: 4px; }
 
   .workspace[data-tab="tracker"] .pane-table,
   .workspace[data-tab="record"] .pane-table,
@@ -589,28 +603,37 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
   .workspace[data-tab="eval"] .panel-tracker,
   .workspace[data-tab="eval"] .panel-record { display: none !important; }
 
+  .side-toolbar { flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding: 0 2px; scrollbar-width: none; }
+  .side-toolbar::-webkit-scrollbar { display: none; }
+  .tool-btn { min-height: 44px; padding: 0 8px; font-size: 0.76rem; flex-shrink: 0; }
+  .undo-group { flex-shrink: 0; }
+
   .table-felt { padding: 5px 6px 6px; border-radius: 10px; gap: 5px; }
   .casual-badge { display: none; }
   .tnh-arena { border-radius: 12px 12px 44px 44px; border-width: 4px; padding: 8px 6px 10px; gap: 6px; }
   .dealer-cards .pcard-svg { width: 52px; height: 74px; margin-left: -12px; }
   .cards-row { min-height: 74px; }
   .seats-arc { gap: 6px; }
+  .seats-arc.multi-seats {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch; overflow-x: visible;
+  }
   .seat-box { padding: 5px; }
   .hand-cards .pcard-svg { width: 48px; height: 68px; margin-left: -16px; }
   .seat-box.compact .hand-cards .pcard-svg { width: 38px; height: 54px; margin-left: -16px; }
   .hand-cards { min-height: 68px; }
   .action-deck { padding: 6px; gap: 5px; }
   .play-controls .act-btn { font-size: 0.92rem; min-height: 46px; }
-  .chip-btn { min-width: 40px; min-height: 36px; padding: 0 7px; font-size: 0.73rem; }
-  .bet-num-input { width: 66px; height: 34px; }
-  .deal-btn { min-width: 78px; min-height: 40px; }
+  .chip-btn { min-width: 44px; min-height: 44px; padding: 0 8px; font-size: 0.74rem; }
+  .bet-num-input { width: 68px; height: 44px; }
+  .deal-btn { min-width: 78px; min-height: 44px; }
 
   .mobile-tabs {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
     padding: 4px 6px 6px; border-top: 1px solid var(--line); background: var(--bg); flex-shrink: 0;
   }
   .tab-btn {
-    min-height: 40px; border: 1px solid var(--line); border-radius: 9px;
+    min-height: 44px; border: 1px solid var(--line); border-radius: 9px;
     background: var(--surface); color: var(--muted); font-size: 0.80rem; font-weight: 700; cursor: pointer;
     min-width: 0; padding: 0 4px;
   }
