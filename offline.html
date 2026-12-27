@@ -1,31 +1,57 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-felt="pine">
+<html lang="en" dir="ltr" data-felt="pine" data-shell="warm" data-theme-tone="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Ten and a Half Classic (十點半) — free casual 1–4 seat Taiwan New Year card game vs banker (fixed or rotating!) with exact finite-shoe DP EV engine, 4×13 half-point card tracker, calibrated Lv.1–6 AI, 10 classic strategy puzzles, zero-trust Mental Poker P2P, and offline HTML.">
+  <meta name="description" content="Ten and a Half Classic (十點半) — free casual 1–4 seat Taiwan New Year card game vs banker (fixed or rotating!) with exact finite-shoe DP EV engine, 4×13 half-point card tracker, calibrated Lv.1–6 AI, 10 classic strategy puzzles, Mental Poker SRA P2P, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ten and a Half Classic">
-  <meta property="og:description" content="Play casual virtual-chip Ten and a Half (十點半): 5-Card Charlie, Five-Court ×5, King 10.5 ×3, rotating banker, exact EV eval, 4×13 card tracker, Lv.1–6 AI, 10 puzzles, and zero-trust Mental Poker P2P.">
+  <meta property="og:description" content="Play casual virtual-chip Ten and a Half (十點半): 5-Card Charlie, Five-Court ×5, King 10.5 ×3, rotating banker, exact EV eval, 4×13 card tracker, Lv.1–6 AI, 10 puzzles, and Mental Poker SRA P2P.">
   <title>Ten and a Half Classic</title>
   <meta name="robots" content="noindex">
   <style>
 /* Ten and a Half Classic (十點半) — Muji Minimalist Dual-Pane Desktop / 4-Tab Full-Viewport Mobile */
 :root {
+  color-scheme: light;
   --bg: #f4f1e8;
   --surface: #fbf9f4;
   --surface-2: #ede8dc;
   --ink: #2c2a26;
-  --muted: #666158;
+  --muted: #5c554b;
   --accent: #38574a;
   --accent-ink: #fbf9f4;
   --red-accent: #b83227;
+  --danger: #b83227;
   --gold: #e5b855;
   --gold-soft: rgba(229, 184, 85, 0.22);
   --warn: #b56c18;
   --line: #d6cfc0;
+  --suit-red: #b83227;
+  --suit-black: var(--ink);
+  --suit-d4: #1e62a8;
+  --suit-c4: #1f7a4c;
+  --pos-ink: #1f6b43;
+  --neg-ink: #a12c22;
+  --half-bg: #fff9e6;
+  --half-hdr-bg: #fbf0cf;
+  --half-line: #d4a63a;
+  --half-ink: #6e4800;
+  --small-bg: #edf8f1;
+  --small-hdr-bg: #e3f3e9;
+  --small-line: #6bb089;
+  --small-ink: #185636;
+  --pill-on-bg: #e1f2e7;
+  --pill-on-line: #9bd0b0;
+  --pill-on-ink: #1f6b43;
+  --rec-bg: #eff6f2;
+  --best-bg: #e4f3ea;
+  --fail-bg: #fbe6e4;
+  --fail-ink: #9c2218;
+  --toast-bg: #1f2a25;
+  --toast-ink: #f4f1e8;
+  --side-w: 344px;
   --radius: 12px;
   --tap-min: 44px;
   --top-gap: 10px;
@@ -36,6 +62,41 @@
   --felt-chip: rgba(15, 30, 24, 0.74);
   --felt-border: rgba(246, 243, 235, 0.22);
   --rail-color: #6b523d;
+}
+
+/* R163 Poker green-felt calibrated eye-care shell themes */
+html[data-shell="parchment"] {
+  --bg: #ded8ca; --surface: #e7e1d4; --surface-2: #cfc7b6; --line: #b0a591;
+  --ink: #1a1814; --muted: #464036; --accent: #284a3b; --accent-ink: #f7f4ec; --danger: #a8261c; --suit-red: #a8261c;
+}
+html[data-shell="moss"] {
+  --bg: #d1ddd5; --surface: #dce6df; --surface-2: #bfcfc4; --line: #96ad9e;
+  --ink: #141f18; --muted: #364a3e; --accent: #214836; --accent-ink: #f4faf6; --danger: #a8261c; --suit-red: #a8261c;
+}
+html[data-shell="stone"] {
+  --bg: #d7dcd9; --surface: #e2e6e4; --surface-2: #c5ccc8; --line: #9ca6a0;
+  --ink: #161c19; --muted: #3f4944; --accent: #254a3c; --accent-ink: #f5f9f7; --danger: #a8261c; --suit-red: #a8261c;
+}
+html[data-theme-tone="dark"] {
+  color-scheme: dark;
+  --suit-red: #ff8c82; --suit-black: var(--ink);
+  --suit-d4: #7ab8ff; --suit-c4: #7ad9a4;
+  --pos-ink: #83d4ad; --neg-ink: #ff8a80;
+  --half-bg: #3e341c; --half-hdr-bg: #45381b; --half-line: #d4a63a; --half-ink: #f5d88e;
+  --small-bg: #203d30; --small-hdr-bg: #254738; --small-line: #5da382; --small-ink: #b9efd0;
+  --pill-on-bg: #244538; --pill-on-line: #5da382; --pill-on-ink: #dff4e8;
+  --rec-bg: #21382e; --best-bg: #254537;
+  --fail-bg: #4b2321; --fail-ink: #ffd1cc;
+  --toast-bg: #edf4f0; --toast-ink: #17211d;
+  --accent-ink: #102019;
+}
+html[data-shell="pineDark"] {
+  --bg: #17211d; --surface: #202d28; --surface-2: #2b3c35; --line: #425950;
+  --ink: #edf4f0; --muted: #b3c5bc; --accent: #83d4ad; --danger: #ff8a80;
+}
+html[data-shell="walnut"] {
+  --bg: #1e1b18; --surface: #282420; --surface-2: #37322c; --line: #524b42;
+  --ink: #f3ede3; --muted: #c3b9a9; --accent: #85d1a9; --danger: #ff8a80;
 }
 
 html[data-felt="linen"] {
@@ -80,7 +141,7 @@ html, body {
 button, select, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #update[hidden] { display: none; }
-[hidden] { display: none !important; }
+@media screen { [hidden] { display: none !important; } }
 
 .app-shell {
   display: flex;
@@ -371,8 +432,8 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 }
 .sb-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sb-net { font-weight: 700; white-space: nowrap; }
-.sb-net.pos { color: #1f6b43; }
-.sb-net.neg { color: #a12c22; }
+.sb-net.pos { color: var(--pos-ink); }
+.sb-net.neg { color: var(--neg-ink); }
 .score-scope-note { font-size: 0.68rem; color: var(--muted); }
 
 .side-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; flex-shrink: 0; }
@@ -399,8 +460,8 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 }
 .hm-box small { font-size: 0.64rem; color: var(--muted); }
 .hm-box strong { font-size: 0.90rem; font-variant-numeric: tabular-nums; }
-.hm-box strong.half-hot { color: #9a6500; }
-.hm-box strong.small-hot { color: #1f6b43; }
+.hm-box strong.half-hot { color: var(--half-ink); }
+.hm-box strong.small-hot { color: var(--pos-ink); }
 
 .pen-bar-wrap { position: relative; height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; flex-shrink: 0; }
 .pen-bar-fill { height: 100%; background: var(--accent); transition: width 0.2s ease; }
@@ -418,15 +479,18 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 .cm-hdr {
   text-align: center; font-weight: 800; color: var(--muted); padding: 2px 0; border-radius: 4px;
 }
-.cm-hdr.half-col { background: #fbf0cf; color: #7c5200; }
-.cm-hdr.small-col { background: #e3f3e9; color: #1d613e; }
-.cm-suit { text-align: center; font-size: 0.82rem; font-weight: 700; }
+.cm-hdr.half-col { background: var(--half-hdr-bg); color: var(--half-ink); }
+.cm-hdr.small-col { background: var(--small-hdr-bg); color: var(--small-ink); }
+.cm-suit { text-align: center; font-size: 0.82rem; font-weight: 700; color: var(--suit-black); }
+.cm-suit.suit-1, .cm-suit.suit-2 { color: var(--suit-red); }
+.cm-suit.four-color.suit-1 { color: var(--suit-d4); }
+.cm-suit.four-color.suit-0 { color: var(--suit-c4); }
 .cm-cell {
   text-align: center; padding: 5px 0; border-radius: 4px;
-  border: 1px solid var(--line); background: var(--bg); font-weight: 700; min-width: 0;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 700; min-width: 0;
 }
-.cm-cell.half-cell { border-color: #d4a63a; background: #fff9e6; color: #6e4800; }
-.cm-cell.small-cell { border-color: #6bb089; background: #edf8f1; color: #185636; }
+.cm-cell.half-cell { border-color: var(--half-line); background: var(--half-bg); color: var(--half-ink); }
+.cm-cell.small-cell { border-color: var(--small-line); background: var(--small-bg); color: var(--small-ink); }
 .cm-cell.seen { opacity: 0.26; text-decoration: line-through; background: var(--surface-2); border-color: var(--line); color: var(--muted); }
 .cm-cell.partial { opacity: 0.72; }
 .tracker-hint { margin: 0; font-size: 0.69rem; color: var(--muted); flex-shrink: 0; }
@@ -451,25 +515,25 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
   transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 .status-pill:hover { border-color: var(--accent); color: var(--ink); }
-.status-pill.on { background: #e1f2e7; color: #1f6b43; border-color: #9bd0b0; }
+.status-pill.on { background: var(--pill-on-bg); color: var(--pill-on-ink); border-color: var(--pill-on-line); }
 .status-pill.on:hover { filter: brightness(0.96); }
 .eval-body { overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.80rem; }
 .eval-empty { margin: 0; color: var(--muted); }
-.eval-rec-box { border-radius: 9px; padding: 8px 10px; border: 1.5px solid var(--accent); background: #eff6f2; color: var(--ink); }
+.eval-rec-box { border-radius: 9px; padding: 8px 10px; border: 1.5px solid var(--accent); background: var(--rec-bg); color: var(--ink); }
 .eval-rec-box strong { color: var(--accent); font-size: 0.92rem; }
 .eval-ev-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .eval-ev-table th, .eval-ev-table td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
 .eval-ev-table th:last-child, .eval-ev-table td:last-child,
 .eval-ev-table th:nth-child(2), .eval-ev-table td:nth-child(2) { text-align: right; }
-.eval-ev-table tr.best-row { background: #e4f3ea; font-weight: 700; }
-.eval-ev-pos { color: #1f6b43; }
-.eval-ev-neg { color: #a12c22; }
+.eval-ev-table tr.best-row { background: var(--best-bg); font-weight: 700; }
+.eval-ev-pos { color: var(--pos-ink); }
+.eval-ev-neg { color: var(--neg-ink); }
 .eval-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .eval-stat { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
 .eval-stat small { font-size: 0.68rem; color: var(--muted); }
 .eval-stat strong { font-size: 0.96rem; font-variant-numeric: tabular-nums; }
-.eval-stat strong.danger { color: #a12c22; }
-.eval-stat strong.good { color: #1f6b43; }
+.eval-stat strong.danger { color: var(--neg-ink); }
+.eval-stat strong.good { color: var(--pos-ink); }
 
 /* End-of-Round Result Overlay */
 .round-result {
@@ -495,15 +559,15 @@ html[data-felt="linen"] .chip-btn.accent { color: #7a4b00; }
 html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 .result-title { margin: 0; font-size: 1.12rem; padding: 0 28px; }
 .result-sub { margin: 0; color: var(--muted); font-size: 0.84rem; }
-.result-crypto { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #e1f2e7; color: #1f6b43; align-self: center; font-weight: 700; }
-.result-crypto.fail { background: #fbe6e4; color: #9c2218; }
+.result-crypto { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: var(--pill-on-bg); color: var(--pill-on-ink); align-self: center; font-weight: 700; }
+.result-crypto.fail { background: var(--fail-bg); color: var(--fail-ink); }
 .result-rows { display: flex; flex-direction: column; gap: 4px; }
 .res-row {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   padding: 5px 10px; border-radius: 8px; background: var(--surface-2); font-size: 0.82rem; font-variant-numeric: tabular-nums;
 }
-.res-row strong.pos { color: #1f6b43; }
-.res-row strong.neg { color: #a12c22; }
+.res-row strong.pos { color: var(--pos-ink); }
+.res-row strong.neg { color: var(--neg-ink); }
 .result-actions { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 
 /* Pass-and-Play Curtain & Fatal Overlay */
@@ -542,9 +606,10 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 .seat-cfg-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px 7px; border-radius: 8px; background: var(--surface-2); font-size: 0.78rem; }
 .seat-cfg-row select { height: 28px; font-size: 0.75rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); }
 .p2p-box { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 10px; background: var(--surface-2); }
+.p2p-lobby-title { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
 .p2p-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .text-input { height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0 9px; font-size: 0.86rem; }
-.room-input { width: 88px; text-transform: uppercase; text-align: center; font-weight: 800; letter-spacing: 0.14em; }
+.room-input { width: 88px; flex-shrink: 0; max-width: 100%; text-transform: uppercase; text-align: center; font-weight: 800; letter-spacing: 0.14em; }
 .p2p-room-info { font-size: 0.80rem; padding: 6px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
 .p2p-leave-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .hint-note { margin: 0; font-size: 0.78rem; color: var(--muted); }
@@ -571,6 +636,19 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 .help-body { gap: 10px; font-size: 0.86rem; line-height: 1.55; }
 .help-sections p { margin: 0 0 10px; }
 .help-pref { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.help-pref h3 { margin: 0 0 6px; font-size: 0.86rem; }
+.help-lang-row { margin-bottom: 8px; }
+.shell-theme-group { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.shell-theme-label { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+.shell-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.shell-swatch { position: relative; width: 44px; height: 44px; padding: 5px; border: none; border-radius: 999px; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.shell-swatch::before { content: ""; width: 30px; height: 30px; border-radius: 999px; background: var(--sw); border: 2px solid var(--line); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
+.shell-swatch.active::before, .shell-swatch[aria-checked="true"]::before { border-color: var(--sw-ring, var(--accent)); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw-ring, var(--accent)); }
+.shell-swatch-custom { position: relative; width: 44px; height: 44px; padding: 5px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.shell-swatch-custom input[type="color"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.shell-custom-dot { width: 30px; height: 30px; border-radius: 999px; border: 2px solid var(--line); background: conic-gradient(#e67e73, #e6be6c, #74c493, #6ca8d9, #a68ad4, #e67e73); }
+.shell-swatch-custom.active .shell-custom-dot { border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.shell-swatch-custom:focus-within .shell-custom-dot { outline: 2px solid var(--accent); outline-offset: 2px; }
 .install-block { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .install-block a { color: var(--accent); font-weight: 700; }
 .help-footer { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 0.80rem; color: var(--muted); }
@@ -589,13 +667,15 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 
 .mobile-tabs { display: none; }
 
-/* Desktop >= 960px: Left 100% full-height felt table, topbar & toolbar tucked cleanly in right sidebar */
+.pane-resizer { display: none; }
+
+/* Desktop >= 960px: Left 100% full-height felt table, resizable sidebar with container-responsive scaling */
 @media (min-width: 960px) {
   .app-shell {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-columns: minmax(0, 1fr) 8px var(--side-w, 344px);
     grid-template-rows: auto auto minmax(0, 1fr);
-    column-gap: 8px;
+    column-gap: 2px;
     row-gap: 6px;
     padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
   }
@@ -608,8 +688,20 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
     padding: 12px 14px;
     gap: 8px;
   }
+  .pane-resizer {
+    display: flex; align-items: center; justify-content: center;
+    grid-column: 2; grid-row: 1 / 4; cursor: col-resize;
+    touch-action: none; user-select: none; border-radius: 6px;
+  }
+  .pane-resizer::before {
+    content: ""; width: 2px; height: 44px; border-radius: 999px;
+    background: var(--line); opacity: 0.65; transition: background 0.15s, opacity 0.15s, height 0.15s;
+  }
+  .pane-resizer:hover::before, .pane-resizer:focus-visible::before, .pane-resizer.dragging::before {
+    background: var(--accent); opacity: 1; height: 76px;
+  }
   .topbar {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
     flex-direction: column;
     align-items: stretch;
@@ -624,14 +716,13 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
   }
   .top-controls {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 4px;
   }
-  .level-select { min-width: 64px; height: 40px; padding: 0 4px; }
-  .lang-select { flex: 1 1 auto; min-width: 84px; height: 40px; }
+  .level-select { flex: 1 1 auto; min-width: 64px; height: 40px; padding: 0 4px; }
   .icon-btn { width: 40px; height: 40px; min-width: 40px; }
   .side-toolbar {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 2;
     display: grid;
     grid-template-columns: minmax(0, 1.72fr) minmax(0, 0.86fr) minmax(0, 0.92fr) minmax(0, 0.92fr);
@@ -653,9 +744,23 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
     text-overflow: ellipsis;
   }
   .pane-side {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 3;
     min-height: 0;
+    container-type: inline-size;
+    container-name: sidepane;
+  }
+  @container sidepane (min-width: 390px) {
+    .cm-cell { padding: 7px 0; font-size: 0.74rem; }
+    .cm-suit { font-size: 0.96rem; }
+    .sb-cell { font-size: 0.82rem; }
+    .action-log, .eval-body, .eval-ev-table { font-size: 0.85rem; }
+  }
+  @container sidepane (min-width: 470px) {
+    .cm-cell { padding: 9px 0; font-size: 0.82rem; }
+    .cm-suit { font-size: 1.06rem; }
+    .sb-cell { font-size: 0.90rem; }
+    .action-log, .eval-body, .eval-ev-table { font-size: 0.92rem; }
   }
   .table-meta-bar { font-size: 0.74rem; }
   .tnh-arena {
@@ -706,11 +811,13 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 }
 
 .app-toast {
-  position: fixed; inset: auto auto 64px 50%; transform: translateX(-50%); margin: 0;
+  display: none;
+  position: fixed; top: max(14px, env(safe-area-inset-top, 0px)); bottom: auto; left: 50%; transform: translateX(-50%); margin: 0;
   padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent);
-  background: #1f2a25; color: #f4f1e8; font-size: 0.82rem; font-weight: 600;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.28); max-width: calc(100vw - 24px); text-align: center;
+  background: var(--toast-bg); color: var(--toast-ink); font-size: 0.82rem; font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.28); max-width: calc(100vw - 24px); text-align: center; pointer-events: none;
 }
+.app-toast:popover-open, .app-toast.show { display: block; }
 
 /* Mobile Responsive Full-Viewport + 4 Bottom Tabs (<= 959px) */
 @media (max-width: 959px) {
@@ -802,11 +909,10 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Ten and a Half Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -936,6 +1042,9 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
         </div>
       </section>
 
+      <!-- Desktop Draggable Sidebar Resizer (>= 960px) -->
+      <div id="paneResizer" class="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuemin="300" aria-valuemax="640" aria-valuenow="344" tabindex="0"></div>
+
       <!-- Right Column: Scoreboard, Side Tabs (Tracker / Record / Eval) -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
 
@@ -1015,6 +1124,88 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
     </div>
   </div>
 
+  <!-- Help Dialog (?) — kept as first <dialog> for R111/R168 -->
+  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-scroll help-body">
+      <section class="help-pref">
+        <h3 data-text="appearance">Appearance</h3>
+        <label class="field-row help-lang-row">
+          <span data-text="language">Language</span>
+          <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        </label>
+        <div class="rules-grid">
+          <label class="field-check"><span data-text="feltTheme">Table felt</span>
+            <select id="helpFeltSelect" class="ctrl-select">
+              <option value="pine" data-text="feltPine">Pine Green</option>
+              <option value="linen" data-text="feltLinen">Warm Linen</option>
+              <option value="navy" data-text="feltNavy">Deep Navy</option>
+              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
+            </select>
+          </label>
+          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
+        </div>
+        <div class="shell-theme-group">
+          <span class="shell-theme-label" data-text="shellTheme">Background &amp; panel eye-care tint</span>
+          <div class="shell-swatches" id="helpShellSwatches" role="radiogroup" aria-label="Background & panel eye-care tint">
+            <button type="button" class="shell-swatch active" data-swatch="warm" role="radio" aria-checked="true" aria-label="Warm Cream" title="Warm Cream" style="--sw:#f4f1e8;--sw-ring:#38574a"></button>
+            <button type="button" class="shell-swatch" data-swatch="parchment" role="radio" aria-checked="false" aria-label="Soft Parchment" title="Soft Parchment" style="--sw:#ded8ca;--sw-ring:#284a3b"></button>
+            <button type="button" class="shell-swatch" data-swatch="moss" role="radio" aria-checked="false" aria-label="Forest Mist" title="Forest Mist" style="--sw:#d1ddd5;--sw-ring:#214836"></button>
+            <button type="button" class="shell-swatch" data-swatch="stone" role="radio" aria-checked="false" aria-label="Stone Gray" title="Stone Gray" style="--sw:#d7dcd9;--sw-ring:#254a3c"></button>
+            <button type="button" class="shell-swatch" data-swatch="pineDark" role="radio" aria-checked="false" aria-label="Pine Ink" title="Pine Ink" style="--sw:#17211d;--sw-ring:#83d4ad"></button>
+            <button type="button" class="shell-swatch" data-swatch="walnut" role="radio" aria-checked="false" aria-label="Walnut Dark" title="Walnut Dark" style="--sw:#1e1b18;--sw-ring:#85d1a9"></button>
+            <label class="shell-swatch-custom" for="helpShellColor" title="Custom color">
+              <input id="helpShellColor" type="color" value="#e6dfd3" aria-label="Custom background color">
+              <span class="shell-custom-dot" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div class="help-sections">
+        <p data-text="helpPlay"></p>
+        <p data-text="helpSpecials"></p>
+        <p data-text="helpVariants"></p>
+        <p data-text="helpUndo"></p>
+        <p data-text="helpEval"></p>
+        <p data-text="helpCrypto"></p>
+        <p data-text="helpLeisure"></p>
+      </div>
+
+    <p data-text="fixedVersion"></p>
+
+      <footer class="help-footer">
+        <p data-text="author"></p>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=ten-and-half&v=v004&lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / request ↗</a>
+        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+      </footer>
+    </div>
+  </dialog>
+
   <!-- Undo Request Modal (Human-to-Human consent) -->
   <dialog id="undoReqDialog" class="modal-dialog" aria-labelledby="undoReqTitle">
     <h2 id="undoReqTitle" data-text="undoRequestTitle">Undo request</h2>
@@ -1050,6 +1241,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
         </div>
         <div id="seatConfigBox" class="seat-config-box"></div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
+          <h4 class="p2p-lobby-title" data-text="p2pLobbyTitle">Online Lobby</h4>
           <p class="hint-note" data-text="p2pCryptoNote">Host-dealt P2P table with local 257-bit SRA fairness proof verification. Spectators see zero hole cards; AI seats run transparently on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
@@ -1182,69 +1374,6 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
     </div>
   </dialog>
 
-  <!-- Help Dialog (?) -->
-  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
-    </div>
-    <div class="dialog-scroll help-body">
-      <section class="help-pref">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="helpFeltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </section>
-
-      <div class="help-sections">
-        <p data-text="helpPlay"></p>
-        <p data-text="helpSpecials"></p>
-        <p data-text="helpVariants"></p>
-        <p data-text="helpUndo"></p>
-        <p data-text="helpEval"></p>
-        <p data-text="helpCrypto"></p>
-        <p data-text="helpLeisure"></p>
-      </div>
-
-    <p data-text="fixedVersion"></p>
-
-      <footer class="help-footer">
-        <p data-text="author"></p>
-        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=ten-and-half&v=v003&lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / request ↗</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-      </footer>
-    </div>
-  </dialog>
-
   <!-- Fatal Error Escape Hatch -->
   <div id="fatalOverlay" class="fatal-overlay" hidden role="alert">
     <div class="curtain-box">
@@ -1260,7 +1389,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 /*
@@ -1294,6 +1423,16 @@ const RELEASE = 'v003';
   };
 
   const en = {
+    language: "Language",
+    p2pLobbyTitle: "Online Lobby",
+    shellTheme: "Background & panel eye-care tint",
+    shellWarm: "Warm Cream",
+    shellParchment: "Soft Parchment",
+    shellMoss: "Forest Mist",
+    shellStone: "Stone Gray",
+    shellPineDark: "Pine Ink",
+    shellWalnut: "Walnut Dark",
+    shellCustom: "Custom color",
     appTitle: 'Ten and a Half Classic',
     modeSolo: 'Solo vs AI',
     modeLocal: 'Pass & Play',
@@ -1566,6 +1705,16 @@ const RELEASE = 'v003';
   };
 
   const zhTW = Object.assign({}, en, {
+    language: "語言",
+    p2pLobbyTitle: "連線大廳",
+    shellTheme: "背景與功能區護眼配色",
+    shellWarm: "暖米白",
+    shellParchment: "柔暖羊皮紙",
+    shellMoss: "森霧淺綠",
+    shellStone: "霧石淺灰",
+    shellPineDark: "松林深墨",
+    shellWalnut: "胡桃暗木",
+    shellCustom: "自訂色票",
     appTitle: '十點半',
     modeSolo: '單人對電腦',
     modeLocal: '同機傳玩',
@@ -1838,6 +1987,16 @@ const RELEASE = 'v003';
   });
 
   const zhCN = Object.assign({}, en, {
+    language: "语言",
+    p2pLobbyTitle: "联机大厅",
+    shellTheme: "背景与功能区护眼配色",
+    shellWarm: "暖米白",
+    shellParchment: "柔暖羊皮纸",
+    shellMoss: "森雾浅绿",
+    shellStone: "雾石浅灰",
+    shellPineDark: "松林深墨",
+    shellWalnut: "胡桃暗木",
+    shellCustom: "自定义色板",
     appTitle: '十点半',
     modeSolo: '单人对电脑',
     modeLocal: '同机传玩',
@@ -2037,6 +2196,16 @@ const RELEASE = 'v003';
 
   // Compact localized overlays for the remaining 15 global languages
   const ja = Object.assign({}, en, {
+    language: "言語",
+    p2pLobbyTitle: "オンラインロビー",
+    shellTheme: "背景・パネルの目に優しい配色",
+    shellWarm: "ウォームクリーム",
+    shellParchment: "ソフトパーチメント",
+    shellMoss: "フォレストミスト",
+    shellStone: "ストーングレー",
+    shellPineDark: "パインインク",
+    shellWalnut: "ウォールナット暗木",
+    shellCustom: "カスタム色",
     appTitle: '十点半 (テン・アンド・ハーフ)', modeSolo: 'ソロ対AI', modeLocal: 'パス＆プレイ', modeP2P: 'オンラインP2P',
     bankerLabel: '親', betLabel: 'ベット', dealBtn: '配る', hit: '引く', stand: '止める',
     undo: '↶ 待った', forward: '↷ 進む', evalBtn: '◎ 評価', newRound: '↺ 新規', modeMenu: '☰ モード',
@@ -2049,6 +2218,16 @@ const RELEASE = 'v003';
     seatPosYou: '席{n}（あなた）', seatPosPlayer: '席{n}', seatPosAi: '席{n}（AI）'
   });
   const ko = Object.assign({}, en, {
+    language: "언어",
+    p2pLobbyTitle: "온라인 로비",
+    shellTheme: "배경 및 패널 눈 보호 색상",
+    shellWarm: "웜 크림",
+    shellParchment: "소프트 양피지",
+    shellMoss: "포레스트 미스트",
+    shellStone: "스톤 그레이",
+    shellPineDark: "파인 잉크",
+    shellWalnut: "월넛 다크",
+    shellCustom: "사용자 지정 색상",
     appTitle: '텐 앤 하프 (십점반)', modeSolo: '싱글 vs AI', modeLocal: '패스 앤 플레이', modeP2P: '온라인 P2P',
     bankerLabel: '딜러', betLabel: '베팅', dealBtn: '배분', hit: '히트', stand: '스탠드',
     undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', newRound: '↺ 새 판', modeMenu: '☰ 모드',
@@ -2060,6 +2239,16 @@ const RELEASE = 'v003';
     seatPosYou: '{n}번석 (나)', seatPosPlayer: '{n}번석', seatPosAi: '{n}번석 (AI)'
   });
   const es = Object.assign({}, en, {
+    language: "Idioma",
+    p2pLobbyTitle: "Sala en línea",
+    shellTheme: "Tono suave para fondo y paneles",
+    shellWarm: "Crema cálido",
+    shellParchment: "Pergamino suave",
+    shellMoss: "Niebla bosque",
+    shellStone: "Gris piedra",
+    shellPineDark: "Tinta pino",
+    shellWalnut: "Nogal oscuro",
+    shellCustom: "Color personalizado",
     appTitle: 'Diez y Medio Clásico', modeSolo: 'Solo vs IA', modeLocal: 'Pasar y jugar', modeP2P: 'P2P en línea',
     bankerLabel: 'Banca', betLabel: 'Apuesta', dealBtn: 'Repartir', hit: 'Pedir', stand: 'Plantarse',
     undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Evaluar', newRound: '↺ Nueva', modeMenu: '☰ Modo',
@@ -2071,6 +2260,16 @@ const RELEASE = 'v003';
     seatPosYou: 'Asiento {n} (Tú)', seatPosPlayer: 'Asiento {n}', seatPosAi: 'Asiento {n} (IA)'
   });
   const pt = Object.assign({}, en, {
+    language: "Idioma",
+    p2pLobbyTitle: "Lobby Online",
+    shellTheme: "Tom confortável de fundo e painéis",
+    shellWarm: "Creme quente",
+    shellParchment: "Pergaminho suave",
+    shellMoss: "Névoa floresta",
+    shellStone: "Cinza pedra",
+    shellPineDark: "Tinta pinho",
+    shellWalnut: "Nogueira escura",
+    shellCustom: "Cor personalizada",
     appTitle: 'Dez e Meio Clássico', modeSolo: 'Solo vs IA', modeLocal: 'Passar e jogar', modeP2P: 'P2P online',
     bankerLabel: 'Banca', betLabel: 'Aposta', dealBtn: 'Distribuir', hit: 'Pedir', stand: 'Parar',
     undo: '↶ Desfazer', forward: '↷ Avançar', evalBtn: '◎ Avaliar', newRound: '↺ Nova', modeMenu: '☰ Modo',
@@ -2082,6 +2281,16 @@ const RELEASE = 'v003';
     seatPosYou: 'Lugar {n} (Você)', seatPosPlayer: 'Lugar {n}', seatPosAi: 'Lugar {n} (IA)'
   });
   const fr = Object.assign({}, en, {
+    language: "Langue",
+    p2pLobbyTitle: "Salon en ligne",
+    shellTheme: "Teinte reposante (fond et panneaux)",
+    shellWarm: "Crème chaude",
+    shellParchment: "Parchemin doux",
+    shellMoss: "Brume forêt",
+    shellStone: "Gris pierre",
+    shellPineDark: "Encre pin",
+    shellWalnut: "Noyer sombre",
+    shellCustom: "Couleur personnalisée",
     appTitle: 'Dix et Demi Classique', modeSolo: 'Solo vs IA', modeLocal: 'Passer et jouer', modeP2P: 'P2P en ligne',
     bankerLabel: 'Banque', betLabel: 'Mise', dealBtn: 'Distribuer', hit: 'Tirer', stand: 'Rester',
     undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', newRound: '↺ Nouveau', modeMenu: '☰ Mode',
@@ -2093,6 +2302,16 @@ const RELEASE = 'v003';
     seatPosYou: 'Siège {n} (Vous)', seatPosPlayer: 'Siège {n}', seatPosAi: 'Siège {n} (IA)'
   });
   const de = Object.assign({}, en, {
+    language: "Sprache",
+    p2pLobbyTitle: "Online-Lobby",
+    shellTheme: "Augenschonender Hintergrundton",
+    shellWarm: "Warmes Creme",
+    shellParchment: "Sanftes Pergament",
+    shellMoss: "Waldnebel",
+    shellStone: "Steingrau",
+    shellPineDark: "Kieferntinte",
+    shellWalnut: "Walnuss Dunkel",
+    shellCustom: "Eigene Farbe",
     appTitle: 'Zehneinhalb Klassik', modeSolo: 'Solo gegen KI', modeLocal: 'Weitergeben', modeP2P: 'Online-P2P',
     bankerLabel: 'Bank', betLabel: 'Einsatz', dealBtn: 'Geben', hit: 'Karte', stand: 'Halten',
     undo: '↶ Zurück', forward: '↷ Vorwärts', evalBtn: '◎ Analyse', newRound: '↺ Neu', modeMenu: '☰ Modus',
@@ -2104,6 +2323,16 @@ const RELEASE = 'v003';
     seatPosYou: 'Platz {n} (Du)', seatPosPlayer: 'Platz {n}', seatPosAi: 'Platz {n} (KI)'
   });
   const it = Object.assign({}, en, {
+    language: "Lingua",
+    p2pLobbyTitle: "Lobby online",
+    shellTheme: "Tinta riposante sfondo e pannelli",
+    shellWarm: "Crema caldo",
+    shellParchment: "Pergamena morbida",
+    shellMoss: "Nebbia bosco",
+    shellStone: "Grigio pietra",
+    shellPineDark: "Inchiostro pino",
+    shellWalnut: "Noce scuro",
+    shellCustom: "Colore personalizzato",
     appTitle: 'Dieci e Mezzo Classico', modeSolo: 'Solo vs IA', modeLocal: 'Passa e gioca', modeP2P: 'P2P online',
     bankerLabel: 'Banco', betLabel: 'Puntata', dealBtn: 'Dai carte', hit: 'Carta', stand: 'Stai',
     undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Valuta', newRound: '↺ Nuova', modeMenu: '☰ Modo',
@@ -2115,6 +2344,16 @@ const RELEASE = 'v003';
     seatPosYou: 'Posto {n} (Tu)', seatPosPlayer: 'Posto {n}', seatPosAi: 'Posto {n} (IA)'
   });
   const ru = Object.assign({}, en, {
+    language: "Язык",
+    p2pLobbyTitle: "Онлайн-лобби",
+    shellTheme: "Комфортный оттенок фона и панелей",
+    shellWarm: "Тёплый крем",
+    shellParchment: "Мягкий пергамент",
+    shellMoss: "Лесной туман",
+    shellStone: "Каменный серый",
+    shellPineDark: "Хвойная тьма",
+    shellWalnut: "Тёмный орех",
+    shellCustom: "Свой цвет",
     appTitle: 'Десять с половиной', modeSolo: 'Соло против ИИ', modeLocal: 'На одном устройстве', modeP2P: 'Онлайн P2P',
     bankerLabel: 'Банкир', betLabel: 'Ставка', dealBtn: 'Раздать', hit: 'Ещё', stand: 'Хватит',
     undo: '↶ Отмена', forward: '↷ Вперёд', evalBtn: '◎ Оценка', newRound: '↺ Новая', modeMenu: '☰ Режим',
@@ -2126,6 +2365,16 @@ const RELEASE = 'v003';
     seatPosYou: 'Место {n} (Вы)', seatPosPlayer: 'Место {n}', seatPosAi: 'Место {n} (ИИ)'
   });
   const tr = Object.assign({}, en, {
+    language: "Dil",
+    p2pLobbyTitle: "Çevrimiçi Lobi",
+    shellTheme: "Göz yormayan arka plan ve panel tonu",
+    shellWarm: "Sıcak Krem",
+    shellParchment: "Yumuşak Parşömen",
+    shellMoss: "Orman Sisi",
+    shellStone: "Taş Grisi",
+    shellPineDark: "Çam Mürekkebi",
+    shellWalnut: "Koyu Ceviz",
+    shellCustom: "Özel renk",
     appTitle: 'On Buçuk Klasik', modeSolo: 'Yapay Zekâya Karşı', modeLocal: 'Aynı Cihazda', modeP2P: 'Çevrimiçi P2P',
     bankerLabel: 'Kasa', betLabel: 'Bahis', dealBtn: 'Dağıt', hit: 'Kart Çek', stand: 'Dur',
     undo: '↶ Geri Al', forward: '↷ İleri', evalBtn: '◎ Analiz', newRound: '↺ Yeni', modeMenu: '☰ Mod',
@@ -2137,6 +2386,16 @@ const RELEASE = 'v003';
     seatPosYou: 'Koltuk {n} (Sen)', seatPosPlayer: 'Koltuk {n}', seatPosAi: 'Koltuk {n} (YZ)'
   });
   const ar = Object.assign({}, en, {
+    language: "اللغة",
+    p2pLobbyTitle: "غرفة اللعب عبر الإنترنت",
+    shellTheme: "لون مريح للعين للخلفية واللوحات",
+    shellWarm: "كريمي دافئ",
+    shellParchment: "رقّ ناعم",
+    shellMoss: "ضباب الغابة",
+    shellStone: "رمادي حجري",
+    shellPineDark: "حبر الصنوبر",
+    shellWalnut: "جوز داكن",
+    shellCustom: "لون مخصص",
     appTitle: 'عشرة ونصف الكلاسيكية', modeSolo: 'فردي ضد الذكاء', modeLocal: 'تناوب محلي', modeP2P: 'لعب P2P مباشر',
     bankerLabel: 'المصرف', betLabel: 'الرهان', dealBtn: 'وزّع', hit: 'اسحب', stand: 'توقف',
     undo: '↶ تراجع', forward: '↷ للأمام', evalBtn: '◎ تقييم', newRound: '↺ جديدة', modeMenu: '☰ النمط',
@@ -2148,6 +2407,16 @@ const RELEASE = 'v003';
     seatPosYou: 'مقعد {n} (أنت)', seatPosPlayer: 'مقعد {n}', seatPosAi: 'مقعد {n} (ذكاء)'
   });
   const hi = Object.assign({}, en, {
+    language: "भाषा",
+    p2pLobbyTitle: "ऑनलाइन लॉबी",
+    shellTheme: "आँखों के लिए आरामदेह पृष्ठभूमि रंग",
+    shellWarm: "वॉर्म क्रीम",
+    shellParchment: "सॉफ़्ट पार्चमेंट",
+    shellMoss: "फ़ॉरेस्ट मिस्ट",
+    shellStone: "स्टोन ग्रे",
+    shellPineDark: "पाइन इंक",
+    shellWalnut: "डार्क वॉलनट",
+    shellCustom: "कस्टम रंग",
     appTitle: 'दस और आधा (टेन एंड हाफ)', modeSolo: 'सोलो बनाम AI', modeLocal: 'पास और खेलें', modeP2P: 'ऑनलाइन P2P',
     bankerLabel: 'बैंकर', betLabel: 'दाँव', dealBtn: 'बाँटें', hit: 'कार्ड लें', stand: 'रुकें',
     undo: '↶ पूर्ववत', forward: '↷ आगे', evalBtn: '◎ मूल्यांकन', newRound: '↺ नया', modeMenu: '☰ मोड',
@@ -2159,6 +2428,16 @@ const RELEASE = 'v003';
     seatPosYou: 'सीट {n} (आप)', seatPosPlayer: 'सीट {n}', seatPosAi: 'सीट {n} (AI)'
   });
   const bn = Object.assign({}, en, {
+    language: "ভাষা",
+    p2pLobbyTitle: "অনলাইন লবি",
+    shellTheme: "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং",
+    shellWarm: "ওয়ার্ম ক্রিম",
+    shellParchment: "সফট পার্চমেন্ট",
+    shellMoss: "ফরেস্ট মিস্ট",
+    shellStone: "স্টোন গ্রে",
+    shellPineDark: "পাইন ইঙ্ক",
+    shellWalnut: "ডার্ক ওয়ালনাট",
+    shellCustom: "কাস্টম রং",
     appTitle: 'দশ ও অর্ধেক (টেন অ্যান্ড হাফ)', modeSolo: 'একক বনাম AI', modeLocal: 'পাস ও প্লে', modeP2P: 'অনলাইন P2P',
     bankerLabel: 'ব্যাংকার', betLabel: 'বাজি', dealBtn: 'বাঁটুন', hit: 'তাস নিন', stand: 'থামুন',
     undo: '↶ পূর্বাবস্থা', forward: '↷ এগিয়ে', evalBtn: '◎ মূল্যায়ন', newRound: '↺ নতুন', modeMenu: '☰ মোড',
@@ -2170,6 +2449,16 @@ const RELEASE = 'v003';
     seatPosYou: 'আসন {n} (আপনি)', seatPosPlayer: 'আসন {n}', seatPosAi: 'আসন {n} (AI)'
   });
   const id = Object.assign({}, en, {
+    language: "Bahasa",
+    p2pLobbyTitle: "Lobi Online",
+    shellTheme: "Warna latar & panel ramah mata",
+    shellWarm: "Krem Hangat",
+    shellParchment: "Perkamen Lembut",
+    shellMoss: "Kabut Hutan",
+    shellStone: "Abu Batu",
+    shellPineDark: "Tinta Pinus",
+    shellWalnut: "Kenari Gelap",
+    shellCustom: "Warna kustom",
     appTitle: 'Sepuluh Setengah Klasik', modeSolo: 'Solo vs AI', modeLocal: 'Bergantian Lokal', modeP2P: 'P2P Daring',
     bankerLabel: 'Bandar', betLabel: 'Taruhan', dealBtn: 'Bagikan', hit: 'Ambil', stand: 'Berhenti',
     undo: '↶ Urung', forward: '↷ Maju', evalBtn: '◎ Eval', newRound: '↺ Baru', modeMenu: '☰ Mode',
@@ -2181,6 +2470,16 @@ const RELEASE = 'v003';
     seatPosYou: 'Kursi {n} (Anda)', seatPosPlayer: 'Kursi {n}', seatPosAi: 'Kursi {n} (AI)'
   });
   const vi = Object.assign({}, en, {
+    language: "Ngôn ngữ",
+    p2pLobbyTitle: "Sảnh trực tuyến",
+    shellTheme: "Tông màu dịu mắt nền & bảng điều khiển",
+    shellWarm: "Kem ấm",
+    shellParchment: "Giấy da dịu",
+    shellMoss: "Sương rừng",
+    shellStone: "Xám đá",
+    shellPineDark: "Mực thông",
+    shellWalnut: "Óc chó tối",
+    shellCustom: "Màu tùy chỉnh",
     appTitle: 'Mười Điểm Rưỡi', modeSolo: 'Đơn đấu AI', modeLocal: 'Chuyền máy chơi', modeP2P: 'P2P trực tuyến',
     bankerLabel: 'Nhà cái', betLabel: 'Cược', dealBtn: 'Chia bài', hit: 'Rút bài', stand: 'Dừng',
     undo: '↶ Hoàn tác', forward: '↷ Tiến tới', evalBtn: '◎ Đánh giá', newRound: '↺ Ván mới', modeMenu: '☰ Chế độ',
@@ -2192,6 +2491,16 @@ const RELEASE = 'v003';
     seatPosYou: 'Ghế {n} (Bạn)', seatPosPlayer: 'Ghế {n}', seatPosAi: 'Ghế {n} (AI)'
   });
   const th = Object.assign({}, en, {
+    language: "ภาษา",
+    p2pLobbyTitle: "ล็อบบี้ออนไลน์",
+    shellTheme: "โทนสีพื้นหลังและแผงถนอมสายตา",
+    shellWarm: "ครีมอุ่น",
+    shellParchment: "กระดาษไขนุ่ม",
+    shellMoss: "หมอกป่า",
+    shellStone: "เทาหิน",
+    shellPineDark: "หมึกสน",
+    shellWalnut: "วอลนัตเข้ม",
+    shellCustom: "สีกำหนดเอง",
     appTitle: 'สิบแต้มครึ่ง (เทนแอนด์ฮาล์ฟ)', modeSolo: 'เล่นเดี่ยวกับ AI', modeLocal: 'ผลัดกันเล่น', modeP2P: 'P2P ออนไลน์',
     bankerLabel: 'เจ้ามือ', betLabel: 'เดิมพัน', dealBtn: 'แจกไพ่', hit: 'จั่ว', stand: 'อยู่',
     undo: '↶ ย้อนกลับ', forward: '↷ ถัดไป', evalBtn: '◎ วิเคราะห์', newRound: '↺ รอบใหม่', modeMenu: '☰ โหมด',
@@ -5445,6 +5754,9 @@ const RELEASE = 'v003';
     langPref: saved.langPref || 'auto',
     lang: 'en',
     felt: saved.felt || 'pine',
+    shellTheme: saved.shellTheme || 'warm',
+    shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
+    sideWidth: Math.max(300, Math.min(640, Math.round(Number(saved.sideWidth) || 344))),
     fourColor: Boolean(saved.fourColor),
     aiLevel: Math.max(1, Math.min(6, Number(saved.aiLevel) || 5)),
     mode: 'solo', // 'solo' | 'local' | 'p2p' | 'spectate' | 'puzzle'
@@ -5491,7 +5803,7 @@ const RELEASE = 'v003';
 
   function t(key, vars) {
     const dict = Locales.messages[appState.lang] || Locales.messages.en;
-    let s = dict[key] !== undefined ? dict[key] : (Locales.messages.en[key] || key);
+    let s = dict[key] !== undefined ? dict[key] : (Locales.messages.en[key] ?? '');
     if (vars) {
       for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
     }
@@ -5539,6 +5851,9 @@ const RELEASE = 'v003';
     safeWriteStorage({
       langPref: appState.langPref,
       felt: appState.felt,
+      shellTheme: appState.shellTheme,
+      shellCustomColor: appState.shellCustomColor,
+      sideWidth: appState.sideWidth,
       fourColor: appState.fourColor,
       aiLevel: appState.aiLevel,
       assistPolicy: appState.assistPolicy,
@@ -5670,6 +5985,18 @@ const RELEASE = 'v003';
     const ver = el('version');
     const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
     if (ver) ver.textContent = rel + ' by TaiOne';
+    const swatchKeys = {
+      warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss',
+      stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut'
+    };
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const label = t(swatchKeys[btn.dataset.swatch] || 'shellWarm');
+      if (label) { btn.setAttribute('aria-label', label); btn.title = label; }
+    });
+    el('helpShellSwatches')?.setAttribute('aria-label', t('shellTheme'));
+    el('helpShellColor')?.setAttribute('aria-label', t('shellCustom'));
+    const customWrap = el('helpShellColor')?.closest('.shell-swatch-custom');
+    if (customWrap) customWrap.title = t('shellCustom');
 
     const fb = el('feedbackLink');
     if (fb) {
@@ -5683,12 +6010,138 @@ const RELEASE = 'v003';
     renderAll();
   }
 
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger', '--suit-red'];
+  function parseHexColor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+  }
+  function mixRgb(a, b, r) {
+    return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, a[2] + (b[2] - a[2]) * r];
+  }
+  function relLum(rgb) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+  }
+  function contrastRatio(a, b) {
+    const l1 = relLum(a), l2 = relLum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = appState.shellTheme || 'warm';
+    const customHex = parseHexColor(appState.shellCustomColor) ? appState.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) {
+        ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      }
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      root.dataset.shell = 'custom';
+      root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', rgbToHex(bg));
+      root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2));
+      root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink));
+      root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#284a3b');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f4ec');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+      root.style.setProperty('--suit-red', tone === 'dark' ? '#ff8c82' : '#a8261c');
+      metaBg = rgbToHex(bg);
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm';
+      root.dataset.themeTone = preset.tone;
+      metaBg = preset.bg;
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', metaBg);
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const on = btn.dataset.swatch === (SHELL_PRESETS[theme] ? theme : (theme === 'custom' ? '' : 'warm'));
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-checked', String(on));
+    });
+    const customInp = el('helpShellColor');
+    if (customInp) customInp.value = customHex;
+    const customWrap = customInp?.closest('.shell-swatch-custom');
+    if (customWrap) customWrap.classList.toggle('active', theme === 'custom');
+  }
+  function clampSideWidth(w) {
+    const maxW = Math.min(640, Math.max(300, Math.round(window.innerWidth * 0.5)));
+    return Math.max(300, Math.min(maxW, Math.round(Number(w) || 344)));
+  }
+  function applySideWidth(w) {
+    const clamped = clampSideWidth(w);
+    document.documentElement.style.setProperty('--side-w', clamped + 'px');
+    const rz = el('paneResizer');
+    if (rz) {
+      rz.setAttribute('aria-valuenow', String(clamped));
+      rz.setAttribute('aria-valuemax', String(Math.min(640, Math.max(300, Math.round(window.innerWidth * 0.5)))));
+    }
+    return clamped;
+  }
+  function initPaneResizer() {
+    applySideWidth(appState.sideWidth || 344);
+    const rz = el('paneResizer');
+    if (!rz) return;
+    let dragging = false, startX = 0, startW = 344;
+    rz.addEventListener('pointerdown', ev => {
+      if (window.innerWidth < 960) return;
+      dragging = true; startX = ev.clientX; startW = clampSideWidth(appState.sideWidth || 344);
+      rz.classList.add('dragging'); rz.setPointerCapture?.(ev.pointerId); ev.preventDefault();
+    });
+    rz.addEventListener('pointermove', ev => {
+      if (!dragging) return;
+      const isRtl = document.documentElement.dir === 'rtl';
+      appState.sideWidth = applySideWidth(startW + (isRtl ? (ev.clientX - startX) : (startX - ev.clientX)));
+    });
+    const endDrag = () => { if (!dragging) return; dragging = false; rz.classList.remove('dragging'); persistPrefs(); };
+    rz.addEventListener('pointerup', endDrag);
+    rz.addEventListener('pointercancel', endDrag);
+    rz.addEventListener('dblclick', () => { appState.sideWidth = applySideWidth(344); persistPrefs(); });
+    rz.addEventListener('keydown', ev => {
+      const step = ev.shiftKey ? 32 : 16;
+      const isRtl = document.documentElement.dir === 'rtl';
+      let next = null;
+      if (ev.key === 'ArrowLeft') next = (appState.sideWidth || 344) + (isRtl ? -step : step);
+      else if (ev.key === 'ArrowRight') next = (appState.sideWidth || 344) + (isRtl ? step : -step);
+      else if (ev.key === 'Home') next = 344;
+      if (next != null) { ev.preventDefault(); appState.sideWidth = applySideWidth(next); persistPrefs(); }
+    });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 960) applySideWidth(appState.sideWidth || 344); });
+  }
+
   function applyAppearance() {
     document.documentElement.dataset.felt = appState.felt;
     const feltNode = el('helpFeltSelect');
     if (feltNode) feltNode.value = appState.felt;
     const fourNode = el('helpFourColor');
     if (fourNode) fourNode.checked = appState.fourColor;
+    applyShellTheme();
   }
 
   function populateSelectors() {
@@ -6420,8 +6873,7 @@ const RELEASE = 'v003';
       html += '<div class="' + hCls + '">' + labels[r] + '</div>';
     }
     for (let s = 0; s < 4; s++) {
-      const color = Cards.suitColor(s, appState.fourColor);
-      html += '<div class="cm-suit" style="color:' + color + '">' + Core.SUIT_SYMBOLS[s] + '</div>';
+      html += '<div class="cm-suit suit-' + s + (appState.fourColor ? ' four-color' : '') + '">' + Core.SUIT_SYMBOLS[s] + '</div>';
       for (let r = 0; r < 13; r++) {
         const cid = s * 13 + r;
         const rem = st.remByCard[cid];
@@ -7140,6 +7592,22 @@ const RELEASE = 'v003';
       persistPrefs();
       renderAll();
     });
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.shellTheme = btn.dataset.swatch || 'warm';
+        persistPrefs();
+        applyShellTheme();
+      });
+    });
+    const helpShellColor = el('helpShellColor');
+    if (helpShellColor) {
+      helpShellColor.addEventListener('input', ev => {
+        appState.shellCustomColor = ev.target.value;
+        appState.shellTheme = 'custom';
+        persistPrefs();
+        applyShellTheme();
+      });
+    }
 
     function applySeatBet(amount) {
       const g = appState.game;
@@ -7542,6 +8010,8 @@ const RELEASE = 'v003';
 
   function boot() {
     populateSelectors();
+    applyAppearance();
+    initPaneResizer();
     bindEvents();
     applyLanguage();
     const handledDeepLink = applyUrlDeepLink();

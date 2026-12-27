@@ -131,6 +131,11 @@ node tools/publish-app.mjs ten-and-half --sync --queue
 - `[KNOWN_BUGS_CANDIDATE]` [P2P 陣列位移搶位與行動紀錄衍生點數側漏] 使用 `p2pPeers.indexOf(pid)+1` 配 `splice` 會在前位離線時靜默位移存活客端座位並混亂控權，且行動 `log` 記下含暗牌的總點數（`halfPoints`/`score`）或未設上限隨 `history` 重複拷貝會洩漏暗牌並引發 $O(R^2)$ 記憶體暴漲 -> 座位必以獨立 `Map<peerId, seatIdx>` 固定映射且客滿拒入，出口與本機同機紀錄遮罩非本人當局衍生總點數並對 `log` 設上限。
 
 ## UI/Layout 規範對齊紀錄（2026-12-27）
+- **`v004`（2026-12-27，Wave 2 撲克家族對齊）**：
+  - **`R163` 綠絨桌校準護眼主題**：6 組色票＋自訂 `<input type="color">`（含亮度自動推導表層與 ≥7:1 文字對比）、深色模式記牌器/半點/小牌/評估/結算全面 token 化（`--suit-red: #ff8c82`、`--suit-black: var(--ink)`、四色花色深色提亮）。
+  - **桌機可調寬側欄與容器響應縮放**：新增 `#paneResizer`（`300px–50%` 上限 `640px`、雙擊重設 `344px`、鍵盤可調、記憶持久化）及 `@container sidepane` 階梯放大記牌器與數字。
+  - **P2P 連線大廳與規範拉齊**：`#p2pLobbyBox` 補「連線大廳」標題（收斂於 `☰ 模式`、單機首屏純淨）；`#language` 移入「？」外觀偏好（`R100`，補齊 18 語系 `language` 標籤）；`#helpDialog` 移至首個 `<dialog>`（`R168`）；修復 `t(key)` raw fallback（`R095`）；對齊 `R105`/`R115`/`R154` 並更新 `version.js`、`index.html`、`offline.html`（`v004`）。
+  - **驗收全過**：`verify.mjs` 16/16、`stability-lint` 0 error/0 warn、`differential`/`properties`/`crypto-p2p`/`state-test` (1000 games, 0 errors)、`test-e2e-edge.mjs` (0 errors，首次遇 `location.replace` 550ms 瞬時抖動重跑全綠)、`stability-smoke` 8/8。
 - **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：以 CSS Grid（`minmax(0, 1fr) minmax(308px, 344px)`）＋ `.workspace { display: contents }` ＋ `.pane-table { display: contents }` 將 `.topbar` 與 `.side-toolbar` 收進右側欄上方（零重複 DOM id），左側 `#tableFelt` 縱跨 `grid-row: 1 / 4` 滿屏展開；桌機牌面改採 `clamp()` 自適應放大（莊家 `72–120px`、主手牌 `76–128px`、3～4 席緊湊 `54–82px`）。
 - **明確標示座位編號與自身位置（18 語系同步）**：`locales.js` 補齊 `seatPosYou` / `seatPosPlayer` / `seatPosAi`（如 `1 號位（你）` / `Seat 1 (You)`），於牌桌座位、計分板、莊家欄、對局紀錄與結算明細全面一致標示（`solo`/`puzzle`/`p2p`/`local` 皆對齊）。
 - **疊牌與空槽零遮擋**：本作為 Flex 橫排展示牌面（非疊牌／接龍可點槽位），無空槽遮擋問題（N/A）。

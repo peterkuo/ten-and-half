@@ -101,6 +101,7 @@ async function openTab(targetUrl) {
   await c.ready;
   await c.send('Runtime.enable');
   await c.send('Page.enable');
+  try { await c.send('Browser.setDownloadBehavior', { behavior: 'deny' }); } catch { /* ignore */ }
   openClients.push(c);
   return { client: c, id: info.id };
 }
@@ -162,6 +163,45 @@ try {
   assert.doesNotMatch(dInfo.fwdText, /重做/);
   assert.equal(dInfo.moreAppsHref, 'https://peterkuo.github.io/webApps/');
   assert.match(dInfo.feedbackHref, /^https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=ten-and-half&v=v\d{3,}&lang=zh-TW$/);
+
+  // R163 shell themes, R168 dialog order, R100 language in Help, resizable sidebar check
+  assert.equal(await desk.client.eval(`!document.querySelector('header .lang-select')`), true, 'R100: #language must not be in header');
+  assert.equal(await desk.client.eval(`document.querySelector('dialog')?.id`), 'helpDialog', 'R168: helpDialog must be first <dialog>');
+  const rzCheck = await desk.client.eval(`(() => {
+    const rz = document.getElementById('paneResizer');
+    const before = document.querySelector('.topbar').getBoundingClientRect().width;
+    rz.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true }));
+    rz.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true }));
+    const after = document.querySelector('.topbar').getBoundingClientRect().width;
+    const cmH = document.querySelector('#cardMatrixWrap .cm-cell')?.getBoundingClientRect().height || 0;
+    rz.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    const reset = document.querySelector('.topbar').getBoundingClientRect().width;
+    return { before, after, cmH, reset };
+  })()`);
+  assert.ok(rzCheck.after >= rzCheck.before + 50, 'Sidebar resizer must widen sidebar: ' + JSON.stringify(rzCheck));
+  assert.ok(rzCheck.cmH >= 24, 'Tracker matrix cells must scale up when widened: ' + JSON.stringify(rzCheck));
+  assert.ok(Math.abs(rzCheck.reset - 344) <= 2, 'Double-click resizer must reset to 344px: ' + JSON.stringify(rzCheck));
+  const shCheck = await desk.client.eval(`(() => {
+    document.getElementById('help').click();
+    document.querySelector('#helpShellSwatches .shell-swatch[data-swatch="stone"]').click();
+    const stone = document.documentElement.dataset.shell + ':' + document.documentElement.dataset.themeTone;
+    document.querySelector('#helpShellSwatches .shell-swatch[data-swatch="pineDark"]').click();
+    const dark = document.documentElement.dataset.shell + ':' + document.documentElement.dataset.themeTone;
+    const inp = document.getElementById('helpShellColor');
+    inp.value = '#182430'; inp.dispatchEvent(new Event('input', { bubbles: true }));
+    const custom = document.documentElement.dataset.shell + ':' + document.documentElement.dataset.themeTone;
+    document.querySelector('#helpShellSwatches .shell-swatch[data-swatch="warm"]').click();
+    document.getElementById('helpDialog').close();
+    document.getElementById('modeBtn').click();
+    document.querySelector('#modeSegRow .seg-btn[data-mode="p2p"]').click();
+    const lobbyTitle = document.querySelector('#p2pLobbyBox .p2p-lobby-title')?.textContent;
+    document.getElementById('modeDialog').close();
+    return { stone, dark, custom, lobbyTitle };
+  })()`);
+  assert.equal(shCheck.stone, 'stone:light');
+  assert.equal(shCheck.dark, 'pineDark:dark');
+  assert.equal(shCheck.custom, 'custom:dark');
+  assert.equal(shCheck.lobbyTitle, '連線大廳', 'P2P lobby title must be localized in Mode menu');
 
   // Load puzzle p1-four-court, toggle ◎ Eval, confirm EV table shows Hit > Stand, and verify #evalStatusTag real toggle!
   await desk.client.eval(`window.TenHalfApp.loadPuzzle('p1-four-court')`);

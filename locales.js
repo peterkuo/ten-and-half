@@ -29,6 +29,16 @@
   };
 
   const en = {
+    language: "Language",
+    p2pLobbyTitle: "Online Lobby",
+    shellTheme: "Background & panel eye-care tint",
+    shellWarm: "Warm Cream",
+    shellParchment: "Soft Parchment",
+    shellMoss: "Forest Mist",
+    shellStone: "Stone Gray",
+    shellPineDark: "Pine Ink",
+    shellWalnut: "Walnut Dark",
+    shellCustom: "Custom color",
     appTitle: 'Ten and a Half Classic',
     modeSolo: 'Solo vs AI',
     modeLocal: 'Pass & Play',
@@ -301,6 +311,16 @@
   };
 
   const zhTW = Object.assign({}, en, {
+    language: "語言",
+    p2pLobbyTitle: "連線大廳",
+    shellTheme: "背景與功能區護眼配色",
+    shellWarm: "暖米白",
+    shellParchment: "柔暖羊皮紙",
+    shellMoss: "森霧淺綠",
+    shellStone: "霧石淺灰",
+    shellPineDark: "松林深墨",
+    shellWalnut: "胡桃暗木",
+    shellCustom: "自訂色票",
     appTitle: '十點半',
     modeSolo: '單人對電腦',
     modeLocal: '同機傳玩',
@@ -573,6 +593,16 @@
   });
 
   const zhCN = Object.assign({}, en, {
+    language: "语言",
+    p2pLobbyTitle: "联机大厅",
+    shellTheme: "背景与功能区护眼配色",
+    shellWarm: "暖米白",
+    shellParchment: "柔暖羊皮纸",
+    shellMoss: "森雾浅绿",
+    shellStone: "雾石浅灰",
+    shellPineDark: "松林深墨",
+    shellWalnut: "胡桃暗木",
+    shellCustom: "自定义色板",
     appTitle: '十点半',
     modeSolo: '单人对电脑',
     modeLocal: '同机传玩',
@@ -772,6 +802,16 @@
 
   // Compact localized overlays for the remaining 15 global languages
   const ja = Object.assign({}, en, {
+    language: "言語",
+    p2pLobbyTitle: "オンラインロビー",
+    shellTheme: "背景・パネルの目に優しい配色",
+    shellWarm: "ウォームクリーム",
+    shellParchment: "ソフトパーチメント",
+    shellMoss: "フォレストミスト",
+    shellStone: "ストーングレー",
+    shellPineDark: "パインインク",
+    shellWalnut: "ウォールナット暗木",
+    shellCustom: "カスタム色",
     appTitle: '十点半 (テン・アンド・ハーフ)', modeSolo: 'ソロ対AI', modeLocal: 'パス＆プレイ', modeP2P: 'オンラインP2P',
     bankerLabel: '親', betLabel: 'ベット', dealBtn: '配る', hit: '引く', stand: '止める',
     undo: '↶ 待った', forward: '↷ 進む', evalBtn: '◎ 評価', newRound: '↺ 新規', modeMenu: '☰ モード',
@@ -784,6 +824,16 @@
     seatPosYou: '席{n}（あなた）', seatPosPlayer: '席{n}', seatPosAi: '席{n}（AI）'
   });
   const ko = Object.assign({}, en, {
+    language: "언어",
+    p2pLobbyTitle: "온라인 로비",
+    shellTheme: "배경 및 패널 눈 보호 색상",
+    shellWarm: "웜 크림",
+    shellParchment: "소프트 양피지",
+    shellMoss: "포레스트 미스트",
+    shellStone: "스톤 그레이",
+    shellPineDark: "파인 잉크",
+    shellWalnut: "월넛 다크",
+    shellCustom: "사용자 지정 색상",
     appTitle: '텐 앤 하프 (십점반)', modeSolo: '싱글 vs AI', modeLocal: '패스 앤 플레이', modeP2P: '온라인 P2P',
     bankerLabel: '딜러', betLabel: '베팅', dealBtn: '배분', hit: '히트', stand: '스탠드',
     undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', newRound: '↺ 새 판', modeMenu: '☰ 모드',
@@ -795,6 +845,16 @@
     seatPosYou: '{n}번석 (나)', seatPosPlayer: '{n}번석', seatPosAi: '{n}번석 (AI)'
   });
   const es = Object.assign({}, en, {
+    language: "Idioma",
+    p2pLobbyTitle: "Sala en línea",
+    shellTheme: "Tono suave para fondo y paneles",
+    shellWarm: "Crema cálido",
+    shellParchment: "Pergamino suave",
+    shellMoss: "Niebla bosque",
+    shellStone: "Gris piedra",
+    shellPineDark: "Tinta pino",
+    shellWalnut: "Nogal oscuro",
+    shellCustom: "Color personalizado",
     appTitle: 'Diez y Medio Clásico', modeSolo: 'Solo vs IA', modeLocal: 'Pasar y jugar', modeP2P: 'P2P en línea',
     bankerLabel: 'Banca', betLabel: 'Apuesta', dealBtn: 'Repartir', hit: 'Pedir', stand: 'Plantarse',
     undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Evaluar', newRound: '↺ Nueva', modeMenu: '☰ Modo',
@@ -806,6 +866,16 @@
     seatPosYou: 'Asiento {n} (Tú)', seatPosPlayer: 'Asiento {n}', seatPosAi: 'Asiento {n} (IA)'
   });
   const pt = Object.assign({}, en, {
+    language: "Idioma",
+    p2pLobbyTitle: "Lobby Online",
+    shellTheme: "Tom confortável de fundo e painéis",
+    shellWarm: "Creme quente",
+    shellParchment: "Pergaminho suave",
+    shellMoss: "Névoa floresta",
+    shellStone: "Cinza pedra",
+    shellPineDark: "Tinta pinho",
+    shellWalnut: "Nogueira escura",
+    shellCustom: "Cor personalizada",
     appTitle: 'Dez e Meio Clássico', modeSolo: 'Solo vs IA', modeLocal: 'Passar e jogar', modeP2P: 'P2P online',
     bankerLabel: 'Banca', betLabel: 'Aposta', dealBtn: 'Distribuir', hit: 'Pedir', stand: 'Parar',
     undo: '↶ Desfazer', forward: '↷ Avançar', evalBtn: '◎ Avaliar', newRound: '↺ Nova', modeMenu: '☰ Modo',
@@ -817,6 +887,16 @@
     seatPosYou: 'Lugar {n} (Você)', seatPosPlayer: 'Lugar {n}', seatPosAi: 'Lugar {n} (IA)'
   });
   const fr = Object.assign({}, en, {
+    language: "Langue",
+    p2pLobbyTitle: "Salon en ligne",
+    shellTheme: "Teinte reposante (fond et panneaux)",
+    shellWarm: "Crème chaude",
+    shellParchment: "Parchemin doux",
+    shellMoss: "Brume forêt",
+    shellStone: "Gris pierre",
+    shellPineDark: "Encre pin",
+    shellWalnut: "Noyer sombre",
+    shellCustom: "Couleur personnalisée",
     appTitle: 'Dix et Demi Classique', modeSolo: 'Solo vs IA', modeLocal: 'Passer et jouer', modeP2P: 'P2P en ligne',
     bankerLabel: 'Banque', betLabel: 'Mise', dealBtn: 'Distribuer', hit: 'Tirer', stand: 'Rester',
     undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', newRound: '↺ Nouveau', modeMenu: '☰ Mode',
@@ -828,6 +908,16 @@
     seatPosYou: 'Siège {n} (Vous)', seatPosPlayer: 'Siège {n}', seatPosAi: 'Siège {n} (IA)'
   });
   const de = Object.assign({}, en, {
+    language: "Sprache",
+    p2pLobbyTitle: "Online-Lobby",
+    shellTheme: "Augenschonender Hintergrundton",
+    shellWarm: "Warmes Creme",
+    shellParchment: "Sanftes Pergament",
+    shellMoss: "Waldnebel",
+    shellStone: "Steingrau",
+    shellPineDark: "Kieferntinte",
+    shellWalnut: "Walnuss Dunkel",
+    shellCustom: "Eigene Farbe",
     appTitle: 'Zehneinhalb Klassik', modeSolo: 'Solo gegen KI', modeLocal: 'Weitergeben', modeP2P: 'Online-P2P',
     bankerLabel: 'Bank', betLabel: 'Einsatz', dealBtn: 'Geben', hit: 'Karte', stand: 'Halten',
     undo: '↶ Zurück', forward: '↷ Vorwärts', evalBtn: '◎ Analyse', newRound: '↺ Neu', modeMenu: '☰ Modus',
@@ -839,6 +929,16 @@
     seatPosYou: 'Platz {n} (Du)', seatPosPlayer: 'Platz {n}', seatPosAi: 'Platz {n} (KI)'
   });
   const it = Object.assign({}, en, {
+    language: "Lingua",
+    p2pLobbyTitle: "Lobby online",
+    shellTheme: "Tinta riposante sfondo e pannelli",
+    shellWarm: "Crema caldo",
+    shellParchment: "Pergamena morbida",
+    shellMoss: "Nebbia bosco",
+    shellStone: "Grigio pietra",
+    shellPineDark: "Inchiostro pino",
+    shellWalnut: "Noce scuro",
+    shellCustom: "Colore personalizzato",
     appTitle: 'Dieci e Mezzo Classico', modeSolo: 'Solo vs IA', modeLocal: 'Passa e gioca', modeP2P: 'P2P online',
     bankerLabel: 'Banco', betLabel: 'Puntata', dealBtn: 'Dai carte', hit: 'Carta', stand: 'Stai',
     undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Valuta', newRound: '↺ Nuova', modeMenu: '☰ Modo',
@@ -850,6 +950,16 @@
     seatPosYou: 'Posto {n} (Tu)', seatPosPlayer: 'Posto {n}', seatPosAi: 'Posto {n} (IA)'
   });
   const ru = Object.assign({}, en, {
+    language: "Язык",
+    p2pLobbyTitle: "Онлайн-лобби",
+    shellTheme: "Комфортный оттенок фона и панелей",
+    shellWarm: "Тёплый крем",
+    shellParchment: "Мягкий пергамент",
+    shellMoss: "Лесной туман",
+    shellStone: "Каменный серый",
+    shellPineDark: "Хвойная тьма",
+    shellWalnut: "Тёмный орех",
+    shellCustom: "Свой цвет",
     appTitle: 'Десять с половиной', modeSolo: 'Соло против ИИ', modeLocal: 'На одном устройстве', modeP2P: 'Онлайн P2P',
     bankerLabel: 'Банкир', betLabel: 'Ставка', dealBtn: 'Раздать', hit: 'Ещё', stand: 'Хватит',
     undo: '↶ Отмена', forward: '↷ Вперёд', evalBtn: '◎ Оценка', newRound: '↺ Новая', modeMenu: '☰ Режим',
@@ -861,6 +971,16 @@
     seatPosYou: 'Место {n} (Вы)', seatPosPlayer: 'Место {n}', seatPosAi: 'Место {n} (ИИ)'
   });
   const tr = Object.assign({}, en, {
+    language: "Dil",
+    p2pLobbyTitle: "Çevrimiçi Lobi",
+    shellTheme: "Göz yormayan arka plan ve panel tonu",
+    shellWarm: "Sıcak Krem",
+    shellParchment: "Yumuşak Parşömen",
+    shellMoss: "Orman Sisi",
+    shellStone: "Taş Grisi",
+    shellPineDark: "Çam Mürekkebi",
+    shellWalnut: "Koyu Ceviz",
+    shellCustom: "Özel renk",
     appTitle: 'On Buçuk Klasik', modeSolo: 'Yapay Zekâya Karşı', modeLocal: 'Aynı Cihazda', modeP2P: 'Çevrimiçi P2P',
     bankerLabel: 'Kasa', betLabel: 'Bahis', dealBtn: 'Dağıt', hit: 'Kart Çek', stand: 'Dur',
     undo: '↶ Geri Al', forward: '↷ İleri', evalBtn: '◎ Analiz', newRound: '↺ Yeni', modeMenu: '☰ Mod',
@@ -872,6 +992,16 @@
     seatPosYou: 'Koltuk {n} (Sen)', seatPosPlayer: 'Koltuk {n}', seatPosAi: 'Koltuk {n} (YZ)'
   });
   const ar = Object.assign({}, en, {
+    language: "اللغة",
+    p2pLobbyTitle: "غرفة اللعب عبر الإنترنت",
+    shellTheme: "لون مريح للعين للخلفية واللوحات",
+    shellWarm: "كريمي دافئ",
+    shellParchment: "رقّ ناعم",
+    shellMoss: "ضباب الغابة",
+    shellStone: "رمادي حجري",
+    shellPineDark: "حبر الصنوبر",
+    shellWalnut: "جوز داكن",
+    shellCustom: "لون مخصص",
     appTitle: 'عشرة ونصف الكلاسيكية', modeSolo: 'فردي ضد الذكاء', modeLocal: 'تناوب محلي', modeP2P: 'لعب P2P مباشر',
     bankerLabel: 'المصرف', betLabel: 'الرهان', dealBtn: 'وزّع', hit: 'اسحب', stand: 'توقف',
     undo: '↶ تراجع', forward: '↷ للأمام', evalBtn: '◎ تقييم', newRound: '↺ جديدة', modeMenu: '☰ النمط',
@@ -883,6 +1013,16 @@
     seatPosYou: 'مقعد {n} (أنت)', seatPosPlayer: 'مقعد {n}', seatPosAi: 'مقعد {n} (ذكاء)'
   });
   const hi = Object.assign({}, en, {
+    language: "भाषा",
+    p2pLobbyTitle: "ऑनलाइन लॉबी",
+    shellTheme: "आँखों के लिए आरामदेह पृष्ठभूमि रंग",
+    shellWarm: "वॉर्म क्रीम",
+    shellParchment: "सॉफ़्ट पार्चमेंट",
+    shellMoss: "फ़ॉरेस्ट मिस्ट",
+    shellStone: "स्टोन ग्रे",
+    shellPineDark: "पाइन इंक",
+    shellWalnut: "डार्क वॉलनट",
+    shellCustom: "कस्टम रंग",
     appTitle: 'दस और आधा (टेन एंड हाफ)', modeSolo: 'सोलो बनाम AI', modeLocal: 'पास और खेलें', modeP2P: 'ऑनलाइन P2P',
     bankerLabel: 'बैंकर', betLabel: 'दाँव', dealBtn: 'बाँटें', hit: 'कार्ड लें', stand: 'रुकें',
     undo: '↶ पूर्ववत', forward: '↷ आगे', evalBtn: '◎ मूल्यांकन', newRound: '↺ नया', modeMenu: '☰ मोड',
@@ -894,6 +1034,16 @@
     seatPosYou: 'सीट {n} (आप)', seatPosPlayer: 'सीट {n}', seatPosAi: 'सीट {n} (AI)'
   });
   const bn = Object.assign({}, en, {
+    language: "ভাষা",
+    p2pLobbyTitle: "অনলাইন লবি",
+    shellTheme: "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং",
+    shellWarm: "ওয়ার্ম ক্রিম",
+    shellParchment: "সফট পার্চমেন্ট",
+    shellMoss: "ফরেস্ট মিস্ট",
+    shellStone: "স্টোন গ্রে",
+    shellPineDark: "পাইন ইঙ্ক",
+    shellWalnut: "ডার্ক ওয়ালনাট",
+    shellCustom: "কাস্টম রং",
     appTitle: 'দশ ও অর্ধেক (টেন অ্যান্ড হাফ)', modeSolo: 'একক বনাম AI', modeLocal: 'পাস ও প্লে', modeP2P: 'অনলাইন P2P',
     bankerLabel: 'ব্যাংকার', betLabel: 'বাজি', dealBtn: 'বাঁটুন', hit: 'তাস নিন', stand: 'থামুন',
     undo: '↶ পূর্বাবস্থা', forward: '↷ এগিয়ে', evalBtn: '◎ মূল্যায়ন', newRound: '↺ নতুন', modeMenu: '☰ মোড',
@@ -905,6 +1055,16 @@
     seatPosYou: 'আসন {n} (আপনি)', seatPosPlayer: 'আসন {n}', seatPosAi: 'আসন {n} (AI)'
   });
   const id = Object.assign({}, en, {
+    language: "Bahasa",
+    p2pLobbyTitle: "Lobi Online",
+    shellTheme: "Warna latar & panel ramah mata",
+    shellWarm: "Krem Hangat",
+    shellParchment: "Perkamen Lembut",
+    shellMoss: "Kabut Hutan",
+    shellStone: "Abu Batu",
+    shellPineDark: "Tinta Pinus",
+    shellWalnut: "Kenari Gelap",
+    shellCustom: "Warna kustom",
     appTitle: 'Sepuluh Setengah Klasik', modeSolo: 'Solo vs AI', modeLocal: 'Bergantian Lokal', modeP2P: 'P2P Daring',
     bankerLabel: 'Bandar', betLabel: 'Taruhan', dealBtn: 'Bagikan', hit: 'Ambil', stand: 'Berhenti',
     undo: '↶ Urung', forward: '↷ Maju', evalBtn: '◎ Eval', newRound: '↺ Baru', modeMenu: '☰ Mode',
@@ -916,6 +1076,16 @@
     seatPosYou: 'Kursi {n} (Anda)', seatPosPlayer: 'Kursi {n}', seatPosAi: 'Kursi {n} (AI)'
   });
   const vi = Object.assign({}, en, {
+    language: "Ngôn ngữ",
+    p2pLobbyTitle: "Sảnh trực tuyến",
+    shellTheme: "Tông màu dịu mắt nền & bảng điều khiển",
+    shellWarm: "Kem ấm",
+    shellParchment: "Giấy da dịu",
+    shellMoss: "Sương rừng",
+    shellStone: "Xám đá",
+    shellPineDark: "Mực thông",
+    shellWalnut: "Óc chó tối",
+    shellCustom: "Màu tùy chỉnh",
     appTitle: 'Mười Điểm Rưỡi', modeSolo: 'Đơn đấu AI', modeLocal: 'Chuyền máy chơi', modeP2P: 'P2P trực tuyến',
     bankerLabel: 'Nhà cái', betLabel: 'Cược', dealBtn: 'Chia bài', hit: 'Rút bài', stand: 'Dừng',
     undo: '↶ Hoàn tác', forward: '↷ Tiến tới', evalBtn: '◎ Đánh giá', newRound: '↺ Ván mới', modeMenu: '☰ Chế độ',
@@ -927,6 +1097,16 @@
     seatPosYou: 'Ghế {n} (Bạn)', seatPosPlayer: 'Ghế {n}', seatPosAi: 'Ghế {n} (AI)'
   });
   const th = Object.assign({}, en, {
+    language: "ภาษา",
+    p2pLobbyTitle: "ล็อบบี้ออนไลน์",
+    shellTheme: "โทนสีพื้นหลังและแผงถนอมสายตา",
+    shellWarm: "ครีมอุ่น",
+    shellParchment: "กระดาษไขนุ่ม",
+    shellMoss: "หมอกป่า",
+    shellStone: "เทาหิน",
+    shellPineDark: "หมึกสน",
+    shellWalnut: "วอลนัตเข้ม",
+    shellCustom: "สีกำหนดเอง",
     appTitle: 'สิบแต้มครึ่ง (เทนแอนด์ฮาล์ฟ)', modeSolo: 'เล่นเดี่ยวกับ AI', modeLocal: 'ผลัดกันเล่น', modeP2P: 'P2P ออนไลน์',
     bankerLabel: 'เจ้ามือ', betLabel: 'เดิมพัน', dealBtn: 'แจกไพ่', hit: 'จั่ว', stand: 'อยู่',
     undo: '↶ ย้อนกลับ', forward: '↷ ถัดไป', evalBtn: '◎ วิเคราะห์', newRound: '↺ รอบใหม่', modeMenu: '☰ โหมด',
